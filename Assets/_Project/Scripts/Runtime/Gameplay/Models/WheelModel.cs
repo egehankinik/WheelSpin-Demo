@@ -28,8 +28,7 @@ namespace WheelOfFortune.Gameplay
             {
                 if (slice.IsBomb)
                 {
-                    HasBomb = true;
-                    break;
+                    BombCount++;
                 }
             }
         }
@@ -46,7 +45,7 @@ namespace WheelOfFortune.Gameplay
             get { return _slices.Count; }
         }
 
-        public bool HasBomb { get; }
+        public int BombCount { get; }
 
         #endregion
     }

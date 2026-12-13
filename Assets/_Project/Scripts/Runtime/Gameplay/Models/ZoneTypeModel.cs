@@ -7,6 +7,9 @@ namespace WheelOfFortune.Gameplay
     {
         #region Fields
 
+        public const int RISKY_WHEEL_BOMB_COUNT = 1;
+        public const int SAFE_WHEEL_BOMB_COUNT = 0;
+
         private readonly List<WheelTierModel> _wheelTiers;
 
         #endregion
@@ -26,6 +29,14 @@ namespace WheelOfFortune.Gameplay
             Interval = interval;
             IsSafe = isSafe;
             _wheelTiers = new List<WheelTierModel>(wheelTiers);
+
+            foreach (var tier in _wheelTiers)
+            {
+                if (tier.Wheel.BombCount != RequiredBombCount)
+                {
+                    throw new ArgumentException($"Wheel tier from zone {tier.FromZone} has {tier.Wheel.BombCount} bombs but this zone type needs exactly {RequiredBombCount}.", nameof(wheelTiers));
+                }
+            }
         }
 
         #region Properties
@@ -36,6 +47,11 @@ namespace WheelOfFortune.Gameplay
         public bool IsDefault
         {
             get { return Interval == 0; }
+        }
+
+        public int RequiredBombCount
+        {
+            get { return IsSafe ? SAFE_WHEEL_BOMB_COUNT : RISKY_WHEEL_BOMB_COUNT; }
         }
 
         #endregion

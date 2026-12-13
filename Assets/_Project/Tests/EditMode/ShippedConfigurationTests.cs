@@ -50,14 +50,24 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
-        public void EverySafeZoneIsBombFree_AndEveryRiskyZoneHasABomb()
+        public void EverySafeZoneHasNoBomb_AndEveryRiskyZoneHasExactlyOne()
         {
             for (var zone = 1; zone <= ZONES_TO_CHECK; zone++)
             {
                 var zoneType = _rules.GetZoneType(zone);
                 var wheel = _rules.GetWheel(zone);
+                var expectedBombCount = zoneType.IsSafe ? 0 : 1;
                 Assert.IsNotNull(wheel, $"Zone {zone} has no wheel");
-                Assert.AreEqual(!zoneType.IsSafe, wheel.HasBomb, $"Zone {zone} ({_configuration.GetDefinition(zoneType).name})");
+                Assert.AreEqual(expectedBombCount, wheel.BombCount, $"Zone {zone} ({_configuration.GetDefinition(zoneType).name})");
+            }
+        }
+
+        [Test]
+        public void EveryShippedWheelAsset_HasAtMostOneBomb()
+        {
+            foreach (var wheel in _configuration.WheelDefinitions)
+            {
+                Assert.LessOrEqual(wheel.BombCount, 1, wheel.name);
             }
         }
 
