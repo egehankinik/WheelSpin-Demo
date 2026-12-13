@@ -1254,8 +1254,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2cb4fb974aea0943ae4db7afdc5c027, type: 3}
   m_Name: 
   m_EditorClassIdentifier: WheelOfFortune.Runtime::WheelOfFortune.Presentation.WheelGameBootstrapMono
-  _zoneSettings: {fileID: 11400000, guid: e7f70bc343e1588449a2b3ae5044cb35, type: 2}
-  _economySettings: {fileID: 11400000, guid: ef4c55f2c993be744ae557b4a1f96ac2, type: 2}
+  _zoneSettingsReference:
+    m_AssetGUID: e7f70bc343e1588449a2b3ae5044cb35
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_EditorAssetChanged: 0
+  _economySettingsReference:
+    m_AssetGUID: ef4c55f2c993be744ae557b4a1f96ac2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_EditorAssetChanged: 0
   _views:
     _wheelView: {fileID: 1102401937}
     _zoneBarView: {fileID: 1405007404}

@@ -65,12 +65,12 @@ namespace WheelOfFortune.UI.Popups
 
         private void HandleGiveUpClicked()
         {
-            _events.Publish(new GiveUpRequestedEvent());
+            _events?.Publish(new GiveUpRequestedEvent());
         }
 
         private void HandleReviveClicked()
         {
-            _events.Publish(new ReviveRequestedEvent());
+            _events?.Publish(new ReviveRequestedEvent());
         }
 
         #endregion

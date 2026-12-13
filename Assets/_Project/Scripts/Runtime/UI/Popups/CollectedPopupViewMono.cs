@@ -120,7 +120,7 @@ namespace WheelOfFortune.UI.Popups
 
         private void HandleRestartClicked()
         {
-            _events.Publish(new RestartRequestedEvent());
+            _events?.Publish(new RestartRequestedEvent());
         }
 
         #endregion

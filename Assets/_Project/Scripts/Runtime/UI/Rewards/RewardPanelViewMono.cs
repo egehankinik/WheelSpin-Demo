@@ -141,7 +141,7 @@ namespace WheelOfFortune.UI.Rewards
 
         private void HandleExitClicked()
         {
-            _events.Publish(new LeaveRequestedEvent());
+            _events?.Publish(new LeaveRequestedEvent());
         }
 
         #endregion

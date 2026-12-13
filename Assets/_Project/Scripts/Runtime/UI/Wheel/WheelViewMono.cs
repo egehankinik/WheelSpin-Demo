@@ -220,7 +220,7 @@ namespace WheelOfFortune.UI.Wheel
 
         private void HandleSpinClicked()
         {
-            _events.Publish(new SpinRequestedEvent());
+            _events?.Publish(new SpinRequestedEvent());
         }
 
         #endregion
