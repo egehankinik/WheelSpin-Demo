@@ -103,12 +103,12 @@ namespace WheelOfFortune.Data
                 Debug.LogError($"{name}: wheel title is empty.", this);
             }
 
-            for (var i = 0; i < _slices.Count; i++)
+            for (var sliceIndex = 0; sliceIndex < _slices.Count; sliceIndex++)
             {
-                var slice = _slices[i];
+                var slice = _slices[sliceIndex];
                 if (slice.Type == SliceType.Reward && !slice.Reward)
                 {
-                    Debug.LogError($"{name}: slice {i} has no reward assigned.", this);
+                    Debug.LogError($"{name}: slice {sliceIndex} has no reward assigned.", this);
                 }
             }
 

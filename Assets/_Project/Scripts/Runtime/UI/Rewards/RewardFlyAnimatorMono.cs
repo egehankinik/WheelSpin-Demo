@@ -67,11 +67,11 @@ namespace WheelOfFortune.UI.Rewards
             var end = to.position;
             var worldBurstRadius = _burstRadius * _flyLayer.lossyScale.x;
 
-            for (var i = 0; i < _iconCount; i++)
+            for (var iconIndex = 0; iconIndex < _iconCount; iconIndex++)
             {
-                var rect = PrepareIcon(i, icon, start);
+                var rect = PrepareIcon(iconIndex, icon, start);
                 var burstPoint = start + (Vector3)(UnityEngine.Random.insideUnitCircle * worldBurstRadius);
-                var delay = i * _stagger;
+                var delay = iconIndex * _stagger;
                 var flyStart = delay + _burstDuration;
                 var shrinkStart = flyStart + _flyDuration * _shrinkStartRatio;
 

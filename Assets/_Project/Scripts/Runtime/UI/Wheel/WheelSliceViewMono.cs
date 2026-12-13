@@ -10,9 +10,6 @@ namespace WheelOfFortune.UI.Wheel
     {
         #region Fields
 
-        private const string ICON_IMAGE_NAME = "ui_image_wheel_slice_icon_value";
-        private const string AMOUNT_TEXT_NAME = "ui_text_wheel_slice_amount_value";
-
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private Image _iconImage;
         [SerializeField] private TMP_Text _amountText;
@@ -74,8 +71,8 @@ namespace WheelOfFortune.UI.Wheel
         private void OnValidate()
         {
             _rectTransform = (RectTransform)transform;
-            _iconImage = UiReferenceFinder.Find<Image>(this, ICON_IMAGE_NAME);
-            _amountText = UiReferenceFinder.Find<TMP_Text>(this, AMOUNT_TEXT_NAME);
+            _iconImage = UiReferenceFinder.Find<Image>(this, UiElementNames.WheelSlice.ICON_IMAGE_NAME);
+            _amountText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.WheelSlice.AMOUNT_TEXT_NAME);
         }
 #endif
 

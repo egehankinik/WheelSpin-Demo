@@ -14,14 +14,6 @@ namespace WheelOfFortune.UI.Wheel
     {
         #region Fields
 
-        private const string SPIN_BUTTON_NAME = "ui_button_spin";
-        private const string ANIMATION_ROOT_NAME = "ui_wheel_animation";
-        private const string ROTATION_ROOT_NAME = "ui_wheel_rotation";
-        private const string BASE_IMAGE_NAME = "ui_image_wheel_base_value";
-        private const string INDICATOR_IMAGE_NAME = "ui_image_wheel_indicator_value";
-        private const string SHINE_IMAGE_NAME = "ui_image_wheel_shine_value";
-        private const string TITLE_TEXT_NAME = "ui_text_wheel_title_value";
-        private const string SUBTITLE_TEXT_NAME = "ui_text_wheel_subtitle_value";
         private const float FULL_TURN_DEGREES = 360f;
 
         [SerializeField] private Button _spinButton;
@@ -119,27 +111,27 @@ namespace WheelOfFortune.UI.Wheel
             _sliceAngle = wheel.SliceAngle;
 
             var radius = _rotationRoot.rect.width * _sliceRadiusRatio;
-            for (var i = 0; i < _sliceViews.Length; i++)
+            for (var sliceIndex = 0; sliceIndex < _sliceViews.Length; sliceIndex++)
             {
-                var sliceView = _sliceViews[i];
-                var hasSlice = i < wheel.SliceCount;
+                var sliceView = _sliceViews[sliceIndex];
+                var hasSlice = sliceIndex < wheel.SliceCount;
                 sliceView.SetVisible(hasSlice);
                 if (!hasSlice)
                 {
                     continue;
                 }
 
-                var slice = wheel.Slices[i];
+                var slice = wheel.Slices[sliceIndex];
                 if (slice.Type == SliceType.Reward)
                 {
-                    sliceView.Bind(slice.Reward.Icon, AmountFormatter.FormatMultiplier(amountForSlice(i)));
+                    sliceView.Bind(slice.Reward.Icon, AmountFormatter.FormatMultiplier(amountForSlice(sliceIndex)));
                 }
                 else
                 {
                     sliceView.Bind(_bombIcon, string.Empty);
                 }
 
-                sliceView.Place(radius, i * _sliceAngle);
+                sliceView.Place(radius, sliceIndex * _sliceAngle);
             }
 
             if (isAnimated)
@@ -238,15 +230,15 @@ namespace WheelOfFortune.UI.Wheel
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _spinButton = UiReferenceFinder.Find<Button>(this, SPIN_BUTTON_NAME);
-            _animationRoot = UiReferenceFinder.Find<RectTransform>(this, ANIMATION_ROOT_NAME);
-            _rotationRoot = UiReferenceFinder.Find<RectTransform>(this, ROTATION_ROOT_NAME);
-            _baseImage = UiReferenceFinder.Find<Image>(this, BASE_IMAGE_NAME);
-            _indicatorImage = UiReferenceFinder.Find<Image>(this, INDICATOR_IMAGE_NAME);
-            _indicatorFlapper = UiReferenceFinder.Find<WheelIndicatorFlapperMono>(this, INDICATOR_IMAGE_NAME);
-            _shineImage = UiReferenceFinder.Find<Image>(this, SHINE_IMAGE_NAME);
-            _titleText = UiReferenceFinder.Find<TMP_Text>(this, TITLE_TEXT_NAME);
-            _subtitleText = UiReferenceFinder.Find<TMP_Text>(this, SUBTITLE_TEXT_NAME);
+            _spinButton = UiReferenceFinder.Find<Button>(this, UiElementNames.Wheel.SPIN_BUTTON_NAME);
+            _animationRoot = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.Wheel.ANIMATION_ROOT_NAME);
+            _rotationRoot = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.Wheel.ROTATION_ROOT_NAME);
+            _baseImage = UiReferenceFinder.Find<Image>(this, UiElementNames.Wheel.BASE_IMAGE_NAME);
+            _indicatorImage = UiReferenceFinder.Find<Image>(this, UiElementNames.Wheel.INDICATOR_IMAGE_NAME);
+            _indicatorFlapper = UiReferenceFinder.Find<WheelIndicatorFlapperMono>(this, UiElementNames.Wheel.INDICATOR_IMAGE_NAME);
+            _shineImage = UiReferenceFinder.Find<Image>(this, UiElementNames.Wheel.SHINE_IMAGE_NAME);
+            _titleText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.Wheel.TITLE_TEXT_NAME);
+            _subtitleText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.Wheel.SUBTITLE_TEXT_NAME);
             _sliceViews = GetComponentsInChildren<WheelSliceViewMono>(true);
         }
 #endif

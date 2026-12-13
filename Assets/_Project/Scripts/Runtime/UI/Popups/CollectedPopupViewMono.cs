@@ -13,11 +13,6 @@ namespace WheelOfFortune.UI.Popups
     {
         #region Fields
 
-        private const string CONTENT_NAME = "ui_popup_collected_content";
-        private const string RESTART_BUTTON_NAME = "ui_button_collected_restart";
-        private const string BALANCE_TEXT_NAME = "ui_text_collected_balance_value";
-        private const string SUMMARY_CONTAINER_NAME = "ui_collected_summary_content";
-
         private static readonly Vector2 TOP_CENTER = new Vector2(0.5f, 1f);
 
         [SerializeField] private Button _restartButton;
@@ -37,7 +32,7 @@ namespace WheelOfFortune.UI.Popups
 
         protected override string ContentName
         {
-            get { return CONTENT_NAME; }
+            get { return UiElementNames.CollectedPopup.CONTENT_NAME; }
         }
 
         #endregion
@@ -136,9 +131,9 @@ namespace WheelOfFortune.UI.Popups
         protected override void OnValidate()
         {
             base.OnValidate();
-            _restartButton = UiReferenceFinder.Find<Button>(this, RESTART_BUTTON_NAME);
-            _balanceText = UiReferenceFinder.Find<TMP_Text>(this, BALANCE_TEXT_NAME);
-            _summaryContainer = UiReferenceFinder.Find<RectTransform>(this, SUMMARY_CONTAINER_NAME);
+            _restartButton = UiReferenceFinder.Find<Button>(this, UiElementNames.CollectedPopup.RESTART_BUTTON_NAME);
+            _balanceText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.CollectedPopup.BALANCE_TEXT_NAME);
+            _summaryContainer = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.CollectedPopup.SUMMARY_CONTAINER_NAME);
         }
 #endif
 

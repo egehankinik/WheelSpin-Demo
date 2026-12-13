@@ -109,7 +109,7 @@ namespace WheelOfFortune.Tests
         public void RewardSpin_PublishesZoneChangedWithZoneType()
         {
             ZoneChangedEvent received = default;
-            _events.Subscribe<ZoneChangedEvent>(e => received = e);
+            _events.Subscribe<ZoneChangedEvent>(gameEvent => received = gameEvent);
 
             SpinTo(5);
 
@@ -154,7 +154,7 @@ namespace WheelOfFortune.Tests
         public void BombSpin_SetsLostStateAndPublishesReviveCost()
         {
             BombHitEvent received = default;
-            _events.Subscribe<BombHitEvent>(e => received = e);
+            _events.Subscribe<BombHitEvent>(gameEvent => received = gameEvent);
 
             Spin(BOMB_SLICE_INDEX);
 
@@ -217,7 +217,7 @@ namespace WheelOfFortune.Tests
         public void Revive_WhenTheEscalatedCostIsTooHigh_IsRejected()
         {
             BombHitEvent received = default;
-            _events.Subscribe<BombHitEvent>(e => received = e);
+            _events.Subscribe<BombHitEvent>(gameEvent => received = gameEvent);
             Spin(BOMB_SLICE_INDEX);
             _session.TryRevive();
             Spin(BOMB_SLICE_INDEX);
@@ -293,7 +293,7 @@ namespace WheelOfFortune.Tests
         public void Leave_DepositsEveryCollectedCurrencyIntoTheWallet()
         {
             RewardsCollectedEvent received = default;
-            _events.Subscribe<RewardsCollectedEvent>(e => received = e);
+            _events.Subscribe<RewardsCollectedEvent>(gameEvent => received = gameEvent);
             Spin(CASH_SLICE_INDEX);
             Spin(ITEM_SLICE_INDEX);
             SpinTo(5);
@@ -333,7 +333,7 @@ namespace WheelOfFortune.Tests
         public void Leave_PublishesEveryCollectedRewardInCollectionOrder()
         {
             RewardsCollectedEvent received = default;
-            _events.Subscribe<RewardsCollectedEvent>(e => received = e);
+            _events.Subscribe<RewardsCollectedEvent>(gameEvent => received = gameEvent);
             Spin(ITEM_SLICE_INDEX);
             Spin(CASH_SLICE_INDEX);
             SpinTo(5);
