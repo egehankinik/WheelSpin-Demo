@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: WheelOfFortune.Runtime::WheelOfFortune.Data.RewardDefinition
   _id: chest_silver
   _icon: {fileID: 21300000, guid: 2548c7578e2a148409c2ee006b9307cf, type: 3}
-  _isCurrency: 0
+  _type: 0
   _startingBalance: 0

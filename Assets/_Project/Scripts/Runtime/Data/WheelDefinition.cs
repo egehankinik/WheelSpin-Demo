@@ -76,7 +76,7 @@ namespace WheelOfFortune.Data
                 var count = 0;
                 foreach (var slice in _slices)
                 {
-                    if (slice.IsBomb)
+                    if (slice.Type == SliceType.Bomb)
                     {
                         count++;
                     }
@@ -101,7 +101,7 @@ namespace WheelOfFortune.Data
             for (var i = 0; i < _slices.Count; i++)
             {
                 var slice = _slices[i];
-                if (!slice.IsBomb && !slice.Reward)
+                if (slice.Type == SliceType.Reward && !slice.Reward)
                 {
                     Debug.LogError($"{name}: slice {i} has no reward assigned.", this);
                 }

@@ -10,8 +10,8 @@ namespace WheelOfFortune.Tests
 
         private const string KEY_PREFIX = "wheel_of_fortune_item_tests_";
 
-        private RewardModel _sword;
-        private RewardModel _shield;
+        private ItemRewardModel _sword;
+        private ItemRewardModel _shield;
         private PlayerPrefsItemStorage _storage;
 
         [SetUp]

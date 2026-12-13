@@ -26,7 +26,7 @@ namespace WheelOfFortune.Gameplay
 
             foreach (var slice in _slices)
             {
-                if (slice.IsBomb)
+                if (slice is BombSliceModel)
                 {
                     BombCount++;
                 }

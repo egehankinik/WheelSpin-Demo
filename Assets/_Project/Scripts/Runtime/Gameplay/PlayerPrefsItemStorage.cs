@@ -23,7 +23,7 @@ namespace WheelOfFortune.Gameplay
 
         #region Public Methods
 
-        public int GetCount(RewardModel item)
+        public int GetCount(ItemRewardModel item)
         {
             if (item == null)
             {
@@ -33,7 +33,7 @@ namespace WheelOfFortune.Gameplay
             return PlayerPrefs.GetInt(GetKey(item), 0);
         }
 
-        public void Add(RewardModel item, int amount)
+        public void Add(ItemRewardModel item, int amount)
         {
             if (amount <= 0)
             {
@@ -48,7 +48,7 @@ namespace WheelOfFortune.Gameplay
 
         #region Private Methods
 
-        private string GetKey(RewardModel item)
+        private string GetKey(ItemRewardModel item)
         {
             return _keyPrefix + item.Id;
         }

@@ -12,15 +12,5 @@ namespace WheelOfFortune.Gameplay
         public int SliceIndex { get; }
         public SliceModel Slice { get; }
         public int Amount { get; }
-
-        public bool IsBomb
-        {
-            get { return Slice.IsBomb; }
-        }
-
-        public RewardModel Reward
-        {
-            get { return Slice.Reward; }
-        }
     }
 }

@@ -15,6 +15,7 @@ namespace WheelOfFortune.Gameplay
         private readonly IWallet _wallet;
         private readonly IItemStorage _items;
         private readonly IEventBus _events;
+        private readonly SpinOutcomeReceiver _outcomeReceiver;
         private SpinResult _pendingResult;
 
         #endregion
@@ -28,6 +29,7 @@ namespace WheelOfFortune.Gameplay
             _items = items ?? throw new ArgumentNullException(nameof(items));
             _events = events ?? throw new ArgumentNullException(nameof(events));
             Inventory = new RewardInventory(_events);
+            _outcomeReceiver = new SpinOutcomeReceiver(this);
         }
 
         #region Properties
@@ -72,13 +74,7 @@ namespace WheelOfFortune.Gameplay
 
         public int GetSliceAmount(int sliceIndex)
         {
-            var slice = CurrentWheel.Slices[sliceIndex];
-            if (slice.IsBomb)
-            {
-                return 0;
-            }
-
-            return _rules.GetScaledAmount(slice.BaseAmount, CurrentZone);
+            return CurrentWheel.Slices[sliceIndex].GetAmount(_rules, CurrentZone);
         }
 
         public bool TryStartRun()
@@ -115,14 +111,12 @@ namespace WheelOfFortune.Gameplay
                 return;
             }
 
-            if (_pendingResult.IsBomb)
+            _pendingResult.Slice.Resolve(_outcomeReceiver, _pendingResult.Amount);
+            if (State != SessionState.Spinning)
             {
-                SetState(SessionState.Lost);
-                _events.Publish(new BombHitEvent(_economy.ReviveCost, IsReviveAllowed));
                 return;
             }
 
-            Inventory.Add(_pendingResult.Reward, _pendingResult.Amount);
             SetZone(CurrentZone + 1);
             SetState(SessionState.Idle);
         }
@@ -138,15 +132,7 @@ namespace WheelOfFortune.Gameplay
             foreach (var reward in Inventory.Rewards)
             {
                 var amount = Inventory.GetAmount(reward);
-                if (reward.IsCurrency)
-                {
-                    _wallet.Add(reward, amount);
-                }
-                else
-                {
-                    _items.Add(reward, amount);
-                }
-
+                reward.Bank(_wallet, _items, amount);
                 collectedRewards.Add(new CollectedReward(reward, amount));
             }
 
@@ -182,6 +168,12 @@ namespace WheelOfFortune.Gameplay
 
         #region Private Methods
 
+        private void HitBomb()
+        {
+            SetState(SessionState.Lost);
+            _events.Publish(new BombHitEvent(_economy.ReviveCost, IsReviveAllowed));
+        }
+
         private void BeginRun()
         {
             Inventory.Clear();
@@ -199,6 +191,30 @@ namespace WheelOfFortune.Gameplay
         {
             State = state;
             _events.Publish(new SessionStateChangedEvent(State));
+        }
+
+        #endregion
+
+        #region Nested Types
+
+        private sealed class SpinOutcomeReceiver : ISpinOutcomeReceiver
+        {
+            private readonly GameSession _session;
+
+            public SpinOutcomeReceiver(GameSession session)
+            {
+                _session = session;
+            }
+
+            public void GrantReward(RewardModel reward, int amount)
+            {
+                _session.Inventory.Add(reward, amount);
+            }
+
+            public void HitBomb()
+            {
+                _session.HitBomb();
+            }
         }
 
         #endregion

@@ -130,13 +130,13 @@ namespace WheelOfFortune.UI.Wheel
                 }
 
                 var slice = wheel.Slices[i];
-                if (slice.IsBomb)
+                if (slice.Type == SliceType.Reward)
                 {
-                    sliceView.Bind(_bombIcon, string.Empty);
+                    sliceView.Bind(slice.Reward.Icon, AmountFormatter.FormatMultiplier(amountForSlice(i)));
                 }
                 else
                 {
-                    sliceView.Bind(slice.Reward.Icon, AmountFormatter.FormatMultiplier(amountForSlice(i)));
+                    sliceView.Bind(_bombIcon, string.Empty);
                 }
 
                 sliceView.Place(radius, i * _sliceAngle);

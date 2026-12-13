@@ -18,27 +18,27 @@ MonoBehaviour:
   _indicatorSprite: {fileID: 21300000, guid: c898f5bf2a6b27349a7b15ebc630664c, type: 3}
   _glowColor: {r: 1, g: 0.8, b: 0.2, a: 0.55}
   _slices:
-  - _reward: {fileID: 11400000, guid: cda29cc5b2cf1cb458f2cb44a4a97daa, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: cda29cc5b2cf1cb458f2cb44a4a97daa, type: 2}
     _baseAmount: 1
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 05fb495f8bc82654f8cbc0479046b0fd, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 05fb495f8bc82654f8cbc0479046b0fd, type: 2}
     _baseAmount: 5000
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 0fcd6a21bb0bdd4499de529ec59bdfaf, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 0fcd6a21bb0bdd4499de529ec59bdfaf, type: 2}
     _baseAmount: 2
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 548164442f77747449c251b8a26e50b1, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 548164442f77747449c251b8a26e50b1, type: 2}
     _baseAmount: 120
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 478cca01256b6e94ab5e26aeb7fa4856, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 478cca01256b6e94ab5e26aeb7fa4856, type: 2}
     _baseAmount: 1
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 890b894f25b822b4fb3999ffc66ce846, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 890b894f25b822b4fb3999ffc66ce846, type: 2}
     _baseAmount: 2
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: 9da182cd3abc3114ba11309c403b4e06, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: 9da182cd3abc3114ba11309c403b4e06, type: 2}
     _baseAmount: 1
-    _isBomb: 0
-  - _reward: {fileID: 11400000, guid: e144762e91fe6c743a9899b4112c0aae, type: 2}
+  - _type: 0
+    _reward: {fileID: 11400000, guid: e144762e91fe6c743a9899b4112c0aae, type: 2}
     _baseAmount: 1
-    _isBomb: 0

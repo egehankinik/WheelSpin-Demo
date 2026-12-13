@@ -47,7 +47,7 @@ namespace WheelOfFortune.Data
             {
                 Debug.LogError($"{name}: revive currency is not assigned.", this);
             }
-            else if (!_reviveCurrency.IsCurrency)
+            else if (_reviveCurrency.Type != RewardType.Currency)
             {
                 Debug.LogError($"{name}: {_reviveCurrency.name} is not marked as a currency.", this);
             }

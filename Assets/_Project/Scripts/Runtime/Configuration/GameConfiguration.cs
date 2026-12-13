@@ -40,7 +40,7 @@ namespace WheelOfFortune.Configuration
             }
 
             ZoneRules = new ZoneRules(_zoneTypes.Values, zoneSettings.RewardGrowthPerZone);
-            EconomyRules = new EconomyRules(GetReward(economySettings.ReviveCurrency), economySettings.ReviveCost);
+            EconomyRules = new EconomyRules(GetReviveCurrency(economySettings), economySettings.ReviveCost);
             WalletKeyPrefix = economySettings.WalletKeyPrefix;
             ItemStorageKeyPrefix = economySettings.ItemStorageKeyPrefix;
         }
@@ -116,21 +116,9 @@ namespace WheelOfFortune.Configuration
             }
 
             var slices = new List<SliceModel>();
-            for (var i = 0; i < definition.SliceCount; i++)
+            for (var sliceIndex = 0; sliceIndex < definition.SliceCount; sliceIndex++)
             {
-                var slice = definition.Slices[i];
-                if (slice.IsBomb)
-                {
-                    slices.Add(SliceModel.Bomb());
-                    continue;
-                }
-
-                if (!slice.Reward)
-                {
-                    throw new InvalidOperationException($"{definition.name}: slice {i} has no reward assigned.");
-                }
-
-                slices.Add(new SliceModel(GetReward(slice.Reward), slice.BaseAmount));
+                slices.Add(CreateSlice(definition, sliceIndex));
             }
 
             var model = new WheelModel(slices);
@@ -156,10 +144,52 @@ namespace WheelOfFortune.Configuration
                 throw new InvalidOperationException($"{definition.name}: reward id '{definition.Id}' is used by another reward.");
             }
 
-            var model = new RewardModel(definition.Id, definition.IsCurrency, definition.StartingBalance);
+            var model = CreateReward(definition);
             _rewards.Add(definition, model);
             _rewardDefinitions.Add(model, definition);
             return model;
+        }
+
+        private SliceModel CreateSlice(WheelDefinition wheel, int sliceIndex)
+        {
+            var slice = wheel.Slices[sliceIndex];
+            switch (slice.Type)
+            {
+                case SliceType.Reward:
+                    if (!slice.Reward)
+                    {
+                        throw new InvalidOperationException($"{wheel.name}: slice {sliceIndex} has no reward assigned.");
+                    }
+
+                    return new RewardSliceModel(GetReward(slice.Reward), slice.BaseAmount);
+                case SliceType.Bomb:
+                    return new BombSliceModel();
+                default:
+                    throw new InvalidOperationException($"{wheel.name}: slice {sliceIndex} has unsupported type {slice.Type}.");
+            }
+        }
+
+        private CurrencyRewardModel GetReviveCurrency(EconomySettings economySettings)
+        {
+            if (GetReward(economySettings.ReviveCurrency) is CurrencyRewardModel currency)
+            {
+                return currency;
+            }
+
+            throw new InvalidOperationException($"{economySettings.name}: revive reward {economySettings.ReviveCurrency.name} is not a currency.");
+        }
+
+        private static RewardModel CreateReward(RewardDefinition definition)
+        {
+            switch (definition.Type)
+            {
+                case RewardType.Item:
+                    return new ItemRewardModel(definition.Id);
+                case RewardType.Currency:
+                    return new CurrencyRewardModel(definition.Id, definition.StartingBalance);
+                default:
+                    throw new InvalidOperationException($"{definition.name}: unsupported reward type {definition.Type}.");
+            }
         }
 
         #endregion

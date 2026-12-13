@@ -124,7 +124,6 @@ namespace WheelOfFortune.Tests
             var economy = _configuration.EconomyRules;
 
             Assert.Greater(economy.ReviveCost, 0);
-            Assert.IsTrue(economy.ReviveCurrency.IsCurrency);
             Assert.GreaterOrEqual(economy.ReviveCurrency.StartingBalance, economy.ReviveCost);
         }
 

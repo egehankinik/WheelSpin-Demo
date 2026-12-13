@@ -1,4 +1,3 @@
-using System;
 using NUnit.Framework;
 using UnityEngine;
 using WheelOfFortune.Gameplay;
@@ -11,8 +10,8 @@ namespace WheelOfFortune.Tests
 
         private const string KEY_PREFIX = "wheel_of_fortune_tests_";
 
-        private RewardModel _gold;
-        private RewardModel _cash;
+        private CurrencyRewardModel _gold;
+        private CurrencyRewardModel _cash;
         private PlayerPrefsWallet _wallet;
 
         [SetUp]
@@ -72,20 +71,9 @@ namespace WheelOfFortune.Tests
             Assert.AreEqual(150, new PlayerPrefsWallet(KEY_PREFIX).GetBalance(_gold));
         }
 
-        [Test]
-        public void Add_ForANonCurrencyReward_Throws()
-        {
-            Assert.Throws<ArgumentException>(AddNonCurrency);
-        }
-
         #endregion
 
         #region Helpers
-
-        private void AddNonCurrency()
-        {
-            _wallet.Add(TestModels.Item("item"), 1);
-        }
 
         private void DeleteKeys()
         {

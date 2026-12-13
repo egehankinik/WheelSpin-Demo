@@ -7,12 +7,12 @@ namespace WheelOfFortune.Data
     {
         #region Fields
 
-        [SerializeField, Tooltip("Unique id. Currencies use it as their wallet key.")]
+        [SerializeField, Tooltip("Unique id, used as the save key for this reward.")]
         private string _id;
         [SerializeField] private Sprite _icon;
-        [SerializeField, Tooltip("Currencies are added to the wallet when the player leaves with the rewards.")]
-        private bool _isCurrency;
-        [SerializeField, Min(0)] private int _startingBalance;
+        [SerializeField, Tooltip("Currencies go to the wallet and can pay for revives. Items go to the item storage.")]
+        private RewardType _type;
+        [SerializeField, Min(0), Tooltip("Used by currencies.")] private int _startingBalance;
 
         #endregion
 
@@ -28,9 +28,9 @@ namespace WheelOfFortune.Data
             get { return _icon; }
         }
 
-        public bool IsCurrency
+        public RewardType Type
         {
-            get { return _isCurrency; }
+            get { return _type; }
         }
 
         public int StartingBalance

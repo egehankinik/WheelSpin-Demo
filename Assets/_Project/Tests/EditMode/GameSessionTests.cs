@@ -16,9 +16,9 @@ namespace WheelOfFortune.Tests
         private const int REVIVE_COST = 25;
         private const int STARTING_BALANCE = 100;
 
-        private RewardModel _gold;
-        private RewardModel _cash;
-        private RewardModel _item;
+        private CurrencyRewardModel _gold;
+        private CurrencyRewardModel _cash;
+        private ItemRewardModel _item;
         private ZoneTypeModel _normal;
         private ZoneTypeModel _safe;
         private ZoneTypeModel _super;
@@ -34,8 +34,8 @@ namespace WheelOfFortune.Tests
             _gold = TestModels.Currency("gold", STARTING_BALANCE);
             _cash = TestModels.Currency("cash");
             _item = TestModels.Item("item");
-            var riskyWheel = TestModels.Wheel(new SliceModel(_gold, 100), SliceModel.Bomb(), new SliceModel(_cash, 10), new SliceModel(_item, 1));
-            var safeWheel = TestModels.Wheel(new SliceModel(_gold, 100), new SliceModel(_gold, 200));
+            var riskyWheel = TestModels.Wheel(new RewardSliceModel(_gold, 100), new BombSliceModel(), new RewardSliceModel(_cash, 10), new RewardSliceModel(_item, 1));
+            var safeWheel = TestModels.Wheel(new RewardSliceModel(_gold, 100), new RewardSliceModel(_gold, 200));
             _normal = TestModels.ZoneType(0, false, new WheelTierModel(1, riskyWheel));
             _safe = TestModels.ZoneType(5, true, new WheelTierModel(1, safeWheel));
             _super = TestModels.ZoneType(30, true, new WheelTierModel(1, safeWheel));
@@ -276,15 +276,15 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
-        public void Leave_DoesNotStoreCurrenciesAsItems()
+        public void Leave_SendsCurrenciesOnlyToTheWallet()
         {
             Spin(CASH_SLICE_INDEX);
             SpinTo(5);
 
             _session.TryLeave();
 
-            Assert.AreEqual(0, _items.GetCount(_cash));
-            Assert.AreEqual(0, _items.GetCount(_gold));
+            Assert.AreEqual(10, _wallet.GetBalance(_cash));
+            Assert.AreEqual(0, _items.GetCount(_item));
         }
 
         [Test]
@@ -316,6 +316,51 @@ namespace WheelOfFortune.Tests
             _session.TryGiveUp();
 
             Assert.AreEqual(0, _items.GetCount(_item));
+        }
+
+        #endregion
+
+        #region Slice Types
+
+        [Test]
+        public void NewSliceType_IsResolvedWithoutChangingTheSession()
+        {
+            var jackpot = new JackpotSliceModel(_gold, _item);
+            var zoneType = TestModels.ZoneType(0, false, new WheelTierModel(1, TestModels.Wheel(jackpot, new BombSliceModel())));
+            var rules = new ZoneRules(new[] { zoneType }, 0f);
+            var session = new GameSession(rules, new EconomyRules(_gold, REVIVE_COST), _random, _wallet, _items, _events);
+            session.TryStartRun();
+
+            _random.NextValue = 0;
+            session.TryBeginSpin(out _);
+            session.CompleteSpin();
+
+            Assert.AreEqual(50, session.Inventory.GetAmount(_gold));
+            Assert.AreEqual(1, session.Inventory.GetAmount(_item));
+            Assert.AreEqual(2, session.CurrentZone);
+        }
+
+        private sealed class JackpotSliceModel : SliceModel
+        {
+            private readonly RewardModel _first;
+            private readonly RewardModel _second;
+
+            public JackpotSliceModel(RewardModel first, RewardModel second)
+            {
+                _first = first;
+                _second = second;
+            }
+
+            public override int GetAmount(ZoneRules rules, int zone)
+            {
+                return 50;
+            }
+
+            public override void Resolve(ISpinOutcomeReceiver receiver, int amount)
+            {
+                receiver.GrantReward(_first, amount);
+                receiver.GrantReward(_second, 1);
+            }
         }
 
         #endregion

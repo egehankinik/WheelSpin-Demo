@@ -174,13 +174,24 @@ namespace WheelOfFortune.Presentation
 
         private void HandleWheelStopped()
         {
-            if (_currentSpin.IsBomb)
+            if (_currentSpin.Slice is RewardSliceModel rewardSlice)
+            {
+                PlayRewardFly(rewardSlice);
+                return;
+            }
+
+            if (_currentSpin.Slice is BombSliceModel)
             {
                 _views.WheelView.PlayBombHit(_session.CompleteSpin);
                 return;
             }
 
-            var reward = _configuration.GetDefinition(_currentSpin.Reward);
+            _session.CompleteSpin();
+        }
+
+        private void PlayRewardFly(RewardSliceModel rewardSlice)
+        {
+            var reward = _configuration.GetDefinition(rewardSlice.Reward);
             var from = _views.WheelView.GetSliceIconRect(_currentSpin.SliceIndex);
             var to = _views.RewardPanelView.GetIconTarget(reward);
             _views.RewardFlyAnimator.Play(reward.Icon, from, to, _session.CompleteSpin);

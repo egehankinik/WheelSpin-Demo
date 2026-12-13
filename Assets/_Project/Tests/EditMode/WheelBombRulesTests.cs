@@ -80,7 +80,14 @@ namespace WheelOfFortune.Tests
             var slices = new SliceModel[bombCount + 2];
             for (var index = 0; index < slices.Length; index++)
             {
-                slices[index] = index < bombCount ? SliceModel.Bomb() : new SliceModel(_reward, 1);
+                if (index < bombCount)
+                {
+                    slices[index] = new BombSliceModel();
+                }
+                else
+                {
+                    slices[index] = new RewardSliceModel(_reward, 1);
+                }
             }
 
             return TestModels.Wheel(slices);
