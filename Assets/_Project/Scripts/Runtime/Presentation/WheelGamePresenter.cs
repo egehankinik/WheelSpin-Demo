@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using WheelOfFortune.Configuration;
 using WheelOfFortune.Core.Events;
 using WheelOfFortune.Data;
 using WheelOfFortune.Gameplay;
 using WheelOfFortune.Gameplay.Events;
+using WheelOfFortune.UI.Common;
 using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.Presentation
@@ -16,6 +18,7 @@ namespace WheelOfFortune.Presentation
         private readonly GameSession _session;
         private readonly GameConfiguration _configuration;
         private readonly WheelGameViews _views;
+        private readonly List<RewardDisplay> _rewardDisplays = new List<RewardDisplay>();
         private SpinResult _currentSpin;
 
         #endregion
@@ -110,7 +113,13 @@ namespace WheelOfFortune.Presentation
 
         private void HandleRewardsCollected(RewardsCollectedEvent collected)
         {
-            _views.CollectedPopupView.Show(collected.ReviveCurrencyBalance);
+            _rewardDisplays.Clear();
+            foreach (var reward in collected.Rewards)
+            {
+                _rewardDisplays.Add(new RewardDisplay(_configuration.GetDefinition(reward.Reward).Icon, reward.Amount));
+            }
+
+            _views.CollectedPopupView.Show(_rewardDisplays, collected.ReviveCurrencyBalance);
         }
 
         #endregion

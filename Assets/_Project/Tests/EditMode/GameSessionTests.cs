@@ -24,6 +24,7 @@ namespace WheelOfFortune.Tests
         private ZoneTypeModel _super;
         private FixedRandomProvider _random;
         private FakeWallet _wallet;
+        private FakeItemStorage _items;
         private EventBus _events;
         private GameSession _session;
 
@@ -42,6 +43,7 @@ namespace WheelOfFortune.Tests
             _random = new FixedRandomProvider();
             _events = new EventBus();
             _wallet = new FakeWallet();
+            _items = new FakeItemStorage();
             _session = CreateSession();
             _session.TryStartRun();
         }
@@ -262,13 +264,58 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
-        public void Leave_WithCollectedItems_OnlyDepositsCurrencies()
+        public void Leave_StoresCollectedItems()
         {
+            Spin(ITEM_SLICE_INDEX);
             Spin(ITEM_SLICE_INDEX);
             SpinTo(5);
 
             Assert.IsTrue(_session.TryLeave());
-            Assert.AreEqual(1, _session.Inventory.GetAmount(_item));
+            Assert.AreEqual(2, _items.GetCount(_item));
+            Assert.AreEqual(0, _wallet.GetBalance(_cash));
+        }
+
+        [Test]
+        public void Leave_DoesNotStoreCurrenciesAsItems()
+        {
+            Spin(CASH_SLICE_INDEX);
+            SpinTo(5);
+
+            _session.TryLeave();
+
+            Assert.AreEqual(0, _items.GetCount(_cash));
+            Assert.AreEqual(0, _items.GetCount(_gold));
+        }
+
+        [Test]
+        public void Leave_PublishesEveryCollectedRewardInCollectionOrder()
+        {
+            RewardsCollectedEvent received = default;
+            _events.Subscribe<RewardsCollectedEvent>(e => received = e);
+            Spin(ITEM_SLICE_INDEX);
+            Spin(CASH_SLICE_INDEX);
+            SpinTo(5);
+
+            _session.TryLeave();
+
+            Assert.AreEqual(3, received.Rewards.Count);
+            Assert.AreSame(_item, received.Rewards[0].Reward);
+            Assert.AreEqual(1, received.Rewards[0].Amount);
+            Assert.AreSame(_cash, received.Rewards[1].Reward);
+            Assert.AreEqual(10, received.Rewards[1].Amount);
+            Assert.AreSame(_gold, received.Rewards[2].Reward);
+            Assert.AreEqual(200, received.Rewards[2].Amount);
+        }
+
+        [Test]
+        public void GiveUp_AfterBomb_StoresNothing()
+        {
+            Spin(ITEM_SLICE_INDEX);
+            Spin(BOMB_SLICE_INDEX);
+
+            _session.TryGiveUp();
+
+            Assert.AreEqual(0, _items.GetCount(_item));
         }
 
         #endregion
@@ -279,7 +326,7 @@ namespace WheelOfFortune.Tests
         {
             var rules = new ZoneRules(new[] { _normal, _safe, _super }, 0f);
             var economy = new EconomyRules(_gold, REVIVE_COST);
-            return new GameSession(rules, economy, _random, _wallet, _events);
+            return new GameSession(rules, economy, _random, _wallet, _items, _events);
         }
 
         private void SpinTo(int zone)

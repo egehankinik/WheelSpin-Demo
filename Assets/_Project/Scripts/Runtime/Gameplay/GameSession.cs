@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using WheelOfFortune.Core.Events;
 using WheelOfFortune.Gameplay.Events;
 
@@ -12,17 +13,19 @@ namespace WheelOfFortune.Gameplay
         private readonly EconomyRules _economy;
         private readonly IRandomProvider _random;
         private readonly IWallet _wallet;
+        private readonly IItemStorage _items;
         private readonly IEventBus _events;
         private SpinResult _pendingResult;
 
         #endregion
 
-        public GameSession(ZoneRules rules, EconomyRules economy, IRandomProvider random, IWallet wallet, IEventBus events)
+        public GameSession(ZoneRules rules, EconomyRules economy, IRandomProvider random, IWallet wallet, IItemStorage items, IEventBus events)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _economy = economy ?? throw new ArgumentNullException(nameof(economy));
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _items = items ?? throw new ArgumentNullException(nameof(items));
             _events = events ?? throw new ArgumentNullException(nameof(events));
             Inventory = new RewardInventory(_events);
         }
@@ -131,16 +134,24 @@ namespace WheelOfFortune.Gameplay
                 return false;
             }
 
-            foreach (var collected in Inventory.Amounts)
+            var collectedRewards = new List<CollectedReward>(Inventory.Rewards.Count);
+            foreach (var reward in Inventory.Rewards)
             {
-                if (collected.Key.IsCurrency)
+                var amount = Inventory.GetAmount(reward);
+                if (reward.IsCurrency)
                 {
-                    _wallet.Add(collected.Key, collected.Value);
+                    _wallet.Add(reward, amount);
                 }
+                else
+                {
+                    _items.Add(reward, amount);
+                }
+
+                collectedRewards.Add(new CollectedReward(reward, amount));
             }
 
             SetState(SessionState.Collected);
-            _events.Publish(new RewardsCollectedEvent(_wallet.GetBalance(_economy.ReviveCurrency)));
+            _events.Publish(new RewardsCollectedEvent(collectedRewards, _wallet.GetBalance(_economy.ReviveCurrency)));
             return true;
         }
 

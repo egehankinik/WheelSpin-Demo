@@ -56,6 +56,26 @@ namespace WheelOfFortune.Tests
         }
     }
 
+    internal sealed class FakeItemStorage : IItemStorage
+    {
+        private readonly Dictionary<RewardModel, int> _counts = new Dictionary<RewardModel, int>();
+
+        public int GetCount(RewardModel item)
+        {
+            if (_counts.TryGetValue(item, out var count))
+            {
+                return count;
+            }
+
+            return 0;
+        }
+
+        public void Add(RewardModel item, int amount)
+        {
+            _counts[item] = GetCount(item) + amount;
+        }
+    }
+
     internal static class TestModels
     {
         public static RewardModel Item(string id)

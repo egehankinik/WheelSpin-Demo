@@ -10,6 +10,7 @@ namespace WheelOfFortune.Data
         [SerializeField] private RewardDefinition _reviveCurrency;
         [SerializeField, Min(0)] private int _reviveCost = 25;
         [SerializeField] private string _walletKeyPrefix = "wallet_";
+        [SerializeField] private string _itemStorageKeyPrefix = "items_";
 
         #endregion
 
@@ -28,6 +29,11 @@ namespace WheelOfFortune.Data
         public string WalletKeyPrefix
         {
             get { return _walletKeyPrefix; }
+        }
+
+        public string ItemStorageKeyPrefix
+        {
+            get { return _itemStorageKeyPrefix; }
         }
 
         #endregion

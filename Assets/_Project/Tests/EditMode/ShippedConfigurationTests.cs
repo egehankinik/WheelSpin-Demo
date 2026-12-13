@@ -111,7 +111,7 @@ namespace WheelOfFortune.Tests
         [Test]
         public void SessionBuiltFromShippedSettings_DoesNotAllowLeavingAtStart()
         {
-            var session = new GameSession(_rules, _configuration.EconomyRules, new FixedRandomProvider(), new FakeWallet(), new EventBus());
+            var session = new GameSession(_rules, _configuration.EconomyRules, new FixedRandomProvider(), new FakeWallet(), new FakeItemStorage(), new EventBus());
 
             session.TryStartRun();
 

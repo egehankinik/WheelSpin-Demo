@@ -31,7 +31,8 @@ namespace WheelOfFortune.Presentation
 
             var events = new EventBus();
             var wallet = new PlayerPrefsWallet(configuration.WalletKeyPrefix);
-            var session = new GameSession(configuration.ZoneRules, configuration.EconomyRules, new SystemRandomProvider(), wallet, events);
+            var items = new PlayerPrefsItemStorage(configuration.ItemStorageKeyPrefix);
+            var session = new GameSession(configuration.ZoneRules, configuration.EconomyRules, new SystemRandomProvider(), wallet, items, events);
             _presenter = new WheelGamePresenter(events, session, configuration, _views);
         }
 

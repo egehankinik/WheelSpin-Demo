@@ -42,6 +42,7 @@ namespace WheelOfFortune.Configuration
             ZoneRules = new ZoneRules(_zoneTypes.Values, zoneSettings.RewardGrowthPerZone);
             EconomyRules = new EconomyRules(GetReward(economySettings.ReviveCurrency), economySettings.ReviveCost);
             WalletKeyPrefix = economySettings.WalletKeyPrefix;
+            ItemStorageKeyPrefix = economySettings.ItemStorageKeyPrefix;
         }
 
         #region Properties
@@ -49,6 +50,7 @@ namespace WheelOfFortune.Configuration
         public ZoneRules ZoneRules { get; }
         public EconomyRules EconomyRules { get; }
         public string WalletKeyPrefix { get; }
+        public string ItemStorageKeyPrefix { get; }
 
         public IEnumerable<WheelDefinition> WheelDefinitions
         {

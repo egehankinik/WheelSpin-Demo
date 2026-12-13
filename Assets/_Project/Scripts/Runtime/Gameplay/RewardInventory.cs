@@ -10,6 +10,7 @@ namespace WheelOfFortune.Gameplay
         #region Fields
 
         private readonly Dictionary<RewardModel, int> _amounts = new Dictionary<RewardModel, int>();
+        private readonly List<RewardModel> _rewards = new List<RewardModel>();
         private readonly IEventBus _events;
 
         #endregion
@@ -26,9 +27,9 @@ namespace WheelOfFortune.Gameplay
             get { return _amounts.Count == 0; }
         }
 
-        public IReadOnlyDictionary<RewardModel, int> Amounts
+        public IReadOnlyList<RewardModel> Rewards
         {
-            get { return _amounts; }
+            get { return _rewards; }
         }
 
         #endregion
@@ -57,6 +58,11 @@ namespace WheelOfFortune.Gameplay
                 throw new ArgumentOutOfRangeException(nameof(amount));
             }
 
+            if (!_amounts.ContainsKey(reward))
+            {
+                _rewards.Add(reward);
+            }
+
             var total = GetAmount(reward) + amount;
             _amounts[reward] = total;
             _events.Publish(new RewardAmountChangedEvent(reward, total));
@@ -65,6 +71,7 @@ namespace WheelOfFortune.Gameplay
         public void Clear()
         {
             _amounts.Clear();
+            _rewards.Clear();
             _events.Publish(new RewardsClearedEvent());
         }
 
