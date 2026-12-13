@@ -15,6 +15,7 @@ namespace WheelOfFortune.Tests
         private const int ITEM_SLICE_INDEX = 3;
         private const int REVIVE_COST = 25;
         private const int STARTING_BALANCE = 100;
+        private const float REVIVE_COST_MULTIPLIER = 2f;
 
         private CurrencyRewardModel _gold;
         private CurrencyRewardModel _cash;
@@ -201,6 +202,47 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
+        public void Revive_EachReviveInTheSameRun_CostsMore()
+        {
+            Spin(BOMB_SLICE_INDEX);
+            _session.TryRevive();
+            Spin(BOMB_SLICE_INDEX);
+
+            Assert.AreEqual(REVIVE_COST * 2, _session.CurrentReviveCost);
+            Assert.IsTrue(_session.TryRevive());
+            Assert.AreEqual(STARTING_BALANCE - REVIVE_COST * 3, _wallet.GetBalance(_gold));
+        }
+
+        [Test]
+        public void Revive_WhenTheEscalatedCostIsTooHigh_IsRejected()
+        {
+            BombHitEvent received = default;
+            _events.Subscribe<BombHitEvent>(e => received = e);
+            Spin(BOMB_SLICE_INDEX);
+            _session.TryRevive();
+            Spin(BOMB_SLICE_INDEX);
+            _session.TryRevive();
+            Spin(BOMB_SLICE_INDEX);
+
+            Assert.AreEqual(REVIVE_COST * 4, received.ReviveCost);
+            Assert.IsFalse(received.IsReviveAffordable);
+            Assert.IsFalse(_session.TryRevive());
+            Assert.AreEqual(STARTING_BALANCE - REVIVE_COST * 3, _wallet.GetBalance(_gold));
+        }
+
+        [Test]
+        public void NewRun_ResetsTheReviveCost()
+        {
+            Spin(BOMB_SLICE_INDEX);
+            _session.TryRevive();
+            Spin(BOMB_SLICE_INDEX);
+            _session.TryGiveUp();
+            Spin(BOMB_SLICE_INDEX);
+
+            Assert.AreEqual(REVIVE_COST, _session.CurrentReviveCost);
+        }
+
+        [Test]
         public void Revive_WhenNotLost_Fails()
         {
             Assert.IsFalse(_session.TryRevive());
@@ -328,7 +370,7 @@ namespace WheelOfFortune.Tests
             var jackpot = new JackpotSliceModel(_gold, _item);
             var zoneType = TestModels.ZoneType(0, false, new WheelTierModel(1, TestModels.Wheel(jackpot, new BombSliceModel())));
             var rules = new ZoneRules(new[] { zoneType }, 0f);
-            var session = new GameSession(rules, new EconomyRules(_gold, REVIVE_COST), _random, _wallet, _items, _events);
+            var session = new GameSession(rules, new EconomyRules(_gold, REVIVE_COST, REVIVE_COST_MULTIPLIER), _random, _wallet, _items, _events);
             session.TryStartRun();
 
             _random.NextValue = 0;
@@ -409,7 +451,7 @@ namespace WheelOfFortune.Tests
         private GameSession CreateSession()
         {
             var rules = new ZoneRules(new[] { _normal, _safe, _super }, 0f);
-            var economy = new EconomyRules(_gold, REVIVE_COST);
+            var economy = new EconomyRules(_gold, REVIVE_COST, REVIVE_COST_MULTIPLIER);
             return new GameSession(rules, economy, _random, _wallet, _items, _events);
         }
 

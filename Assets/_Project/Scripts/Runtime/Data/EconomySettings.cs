@@ -8,7 +8,9 @@ namespace WheelOfFortune.Data
         #region Fields
 
         [SerializeField] private RewardDefinition _reviveCurrency;
-        [SerializeField, Min(0)] private int _reviveCost = 25;
+        [SerializeField, Min(0), Tooltip("Cost of the first revive in a run.")] private int _baseReviveCost = 25;
+        [SerializeField, Min(1f), Tooltip("Each revive in the same run costs this many times the previous one. Resets when a new run starts.")]
+        private float _reviveCostMultiplier = 2f;
         [SerializeField] private string _walletKeyPrefix = "wallet_";
         [SerializeField] private string _itemStorageKeyPrefix = "items_";
 
@@ -21,9 +23,14 @@ namespace WheelOfFortune.Data
             get { return _reviveCurrency; }
         }
 
-        public int ReviveCost
+        public int BaseReviveCost
         {
-            get { return _reviveCost; }
+            get { return _baseReviveCost; }
+        }
+
+        public float ReviveCostMultiplier
+        {
+            get { return _reviveCostMultiplier; }
         }
 
         public string WalletKeyPrefix

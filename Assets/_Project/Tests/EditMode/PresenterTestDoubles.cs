@@ -23,6 +23,7 @@ namespace WheelOfFortune.Tests
         public bool IsSpinAllowed { get; set; }
         public bool IsLeaveAllowed { get; set; }
         public bool IsReviveAllowed { get; set; }
+        public int CurrentReviveCost { get; set; }
         public bool IsSpinAccepted { get; set; }
         public bool IsRunStartAccepted { get; set; }
         public bool IsReviveAccepted { get; set; }

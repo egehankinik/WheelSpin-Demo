@@ -17,6 +17,7 @@ namespace WheelOfFortune.Gameplay
         private readonly IEventBus _events;
         private readonly SpinOutcomeReceiver _outcomeReceiver;
         private SpinResult _pendingResult;
+        private int _revivesUsedThisRun;
 
         #endregion
 
@@ -63,9 +64,14 @@ namespace WheelOfFortune.Gameplay
             get { return State == SessionState.Idle && _rules.CanLeaveFrom(CurrentZoneType); }
         }
 
+        public int CurrentReviveCost
+        {
+            get { return _economy.GetReviveCost(_revivesUsedThisRun); }
+        }
+
         public bool IsReviveAllowed
         {
-            get { return State == SessionState.Lost && _wallet.GetBalance(_economy.ReviveCurrency) >= _economy.ReviveCost; }
+            get { return State == SessionState.Lost && _wallet.GetBalance(_economy.ReviveCurrency) >= CurrentReviveCost; }
         }
 
         #endregion
@@ -143,10 +149,12 @@ namespace WheelOfFortune.Gameplay
 
         public bool TryRevive()
         {
-            if (!IsReviveAllowed || !_wallet.TrySpend(_economy.ReviveCurrency, _economy.ReviveCost))
+            if (!IsReviveAllowed || !_wallet.TrySpend(_economy.ReviveCurrency, CurrentReviveCost))
             {
                 return false;
             }
+
+            _revivesUsedThisRun++;
 
             SetZone(CurrentZone + 1);
             SetState(SessionState.Idle);
@@ -171,12 +179,13 @@ namespace WheelOfFortune.Gameplay
         private void HitBomb()
         {
             SetState(SessionState.Lost);
-            _events.Publish(new BombHitEvent(_economy.ReviveCost, IsReviveAllowed));
+            _events.Publish(new BombHitEvent(CurrentReviveCost, IsReviveAllowed));
         }
 
         private void BeginRun()
         {
             Inventory.Clear();
+            _revivesUsedThisRun = 0;
             SetZone(1);
             SetState(SessionState.Idle);
         }

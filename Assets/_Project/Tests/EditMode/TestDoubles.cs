@@ -109,14 +109,20 @@ namespace WheelOfFortune.Tests
 
     internal sealed class StubEconomyRules : IEconomyRules
     {
+        private readonly int _reviveCost;
+
         public StubEconomyRules(CurrencyRewardModel reviveCurrency, int reviveCost)
         {
             ReviveCurrency = reviveCurrency;
-            ReviveCost = reviveCost;
+            _reviveCost = reviveCost;
         }
 
         public CurrencyRewardModel ReviveCurrency { get; }
-        public int ReviveCost { get; }
+
+        public int GetReviveCost(int revivesUsedThisRun)
+        {
+            return _reviveCost;
+        }
     }
 
     internal static class TestModels

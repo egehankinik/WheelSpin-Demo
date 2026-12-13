@@ -123,8 +123,17 @@ namespace WheelOfFortune.Tests
         {
             var economy = _configuration.EconomyRules;
 
-            Assert.Greater(economy.ReviveCost, 0);
-            Assert.GreaterOrEqual(economy.ReviveCurrency.StartingBalance, economy.ReviveCost);
+            Assert.Greater(economy.GetReviveCost(0), 0);
+            Assert.GreaterOrEqual(economy.ReviveCurrency.StartingBalance, economy.GetReviveCost(0));
+        }
+
+        [Test]
+        public void ShippedEconomy_MakesEachReviveInARunMoreExpensive()
+        {
+            var economy = _configuration.EconomyRules;
+
+            Assert.Greater(economy.GetReviveCost(1), economy.GetReviveCost(0));
+            Assert.Greater(economy.GetReviveCost(2), economy.GetReviveCost(1));
         }
 
         #endregion

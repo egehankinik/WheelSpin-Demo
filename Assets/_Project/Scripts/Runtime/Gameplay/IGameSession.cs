@@ -9,6 +9,7 @@ namespace WheelOfFortune.Gameplay
         bool IsSpinAllowed { get; }
         bool IsLeaveAllowed { get; }
         bool IsReviveAllowed { get; }
+        int CurrentReviveCost { get; }
 
         int GetSliceAmount(int sliceIndex);
         bool TryStartRun();

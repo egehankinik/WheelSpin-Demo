@@ -40,7 +40,7 @@ namespace WheelOfFortune.Configuration
             }
 
             ZoneRules = new ZoneRules(_zoneTypes.Values, zoneSettings.RewardGrowthPerZone);
-            EconomyRules = new EconomyRules(GetReviveCurrency(economySettings), economySettings.ReviveCost);
+            EconomyRules = new EconomyRules(GetReviveCurrency(economySettings), economySettings.BaseReviveCost, economySettings.ReviveCostMultiplier);
             WalletKeyPrefix = economySettings.WalletKeyPrefix;
             ItemStorageKeyPrefix = economySettings.ItemStorageKeyPrefix;
         }
