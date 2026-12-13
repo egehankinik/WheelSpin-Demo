@@ -58,6 +58,21 @@ namespace WheelOfFortune.Data
             {
                 Debug.LogError($"{name}: {_reviveCurrency.name} is not marked as a currency.", this);
             }
+
+            if (!ConfigKeyRules.IsValidKey(_walletKeyPrefix))
+            {
+                Debug.LogError($"{name}: wallet key prefix '{_walletKeyPrefix}' must not be empty or contain spaces.", this);
+            }
+
+            if (!ConfigKeyRules.IsValidKey(_itemStorageKeyPrefix))
+            {
+                Debug.LogError($"{name}: item storage key prefix '{_itemStorageKeyPrefix}' must not be empty or contain spaces.", this);
+            }
+
+            if (_walletKeyPrefix == _itemStorageKeyPrefix)
+            {
+                Debug.LogError($"{name}: wallet and item storage key prefixes must be different, or saved values can overwrite each other.", this);
+            }
         }
 #endif
 

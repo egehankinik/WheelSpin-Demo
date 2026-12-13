@@ -11,10 +11,13 @@ namespace WheelOfFortune.Presentation
     {
         #region Fields
 
+        private const int MIN_TARGET_FRAME_RATE = 30;
+        private const int MAX_TARGET_FRAME_RATE = 120;
+
         [SerializeField] private ZoneSettings _zoneSettings;
         [SerializeField] private EconomySettings _economySettings;
         [SerializeField] private WheelGameViews _views;
-        [SerializeField] private int _targetFrameRate = 60;
+        [SerializeField, Range(MIN_TARGET_FRAME_RATE, MAX_TARGET_FRAME_RATE)] private int _targetFrameRate = 60;
 
         private WheelGamePresenter _presenter;
 
@@ -24,7 +27,7 @@ namespace WheelOfFortune.Presentation
 
         private void Awake()
         {
-            Application.targetFrameRate = _targetFrameRate;
+            Application.targetFrameRate = Mathf.Clamp(_targetFrameRate, MIN_TARGET_FRAME_RATE, MAX_TARGET_FRAME_RATE);
 
             var configuration = new GameConfiguration(_zoneSettings, _economySettings);
             EnsureWheelsFitView(configuration);

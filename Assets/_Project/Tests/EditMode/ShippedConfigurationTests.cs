@@ -128,6 +128,31 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
+        public void ShippedSaveKeys_AreValidAndDoNotOverlap()
+        {
+            var economySettings = AssetDatabase.LoadAssetAtPath<EconomySettings>(ECONOMY_SETTINGS_PATH);
+
+            Assert.IsTrue(ConfigKeyRules.IsValidKey(economySettings.WalletKeyPrefix));
+            Assert.IsTrue(ConfigKeyRules.IsValidKey(economySettings.ItemStorageKeyPrefix));
+            Assert.AreNotEqual(economySettings.WalletKeyPrefix, economySettings.ItemStorageKeyPrefix);
+        }
+
+        [Test]
+        public void ShippedRewardIds_AreValidSaveKeys()
+        {
+            foreach (var wheel in _configuration.WheelDefinitions)
+            {
+                foreach (var slice in wheel.Slices)
+                {
+                    if (slice.Type == SliceType.Reward)
+                    {
+                        Assert.IsTrue(ConfigKeyRules.IsValidKey(slice.Reward.Id), $"{slice.Reward.name} in {wheel.name}");
+                    }
+                }
+            }
+        }
+
+        [Test]
         public void ShippedEconomy_MakesEachReviveInARunMoreExpensive()
         {
             var economy = _configuration.EconomyRules;

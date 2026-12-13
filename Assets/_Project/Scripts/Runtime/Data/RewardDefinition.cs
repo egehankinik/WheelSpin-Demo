@@ -45,9 +45,14 @@ namespace WheelOfFortune.Data
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            if (string.IsNullOrEmpty(_id))
+            if (!ConfigKeyRules.IsValidKey(_id))
             {
-                Debug.LogError($"{name}: reward id is empty.", this);
+                Debug.LogError($"{name}: reward id '{_id}' must not be empty or contain spaces, it is used as a save key.", this);
+            }
+
+            if (_type != RewardType.Currency && _startingBalance > 0)
+            {
+                Debug.LogWarning($"{name}: starting balance is only used by currencies.", this);
             }
 
             if (!_icon)

@@ -98,6 +98,11 @@ namespace WheelOfFortune.Data
                 Debug.LogError($"{name}: wheel has no slices.", this);
             }
 
+            if (string.IsNullOrWhiteSpace(_title))
+            {
+                Debug.LogError($"{name}: wheel title is empty.", this);
+            }
+
             for (var i = 0; i < _slices.Count; i++)
             {
                 var slice = _slices[i];
