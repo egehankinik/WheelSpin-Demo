@@ -73,7 +73,7 @@ namespace WheelOfFortune.Presentation
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            if (!_zoneSettings || _views == null || !_views.WheelView)
+            if (!_zoneSettings || _views == null || !_views.WheelViewMono)
             {
                 return;
             }

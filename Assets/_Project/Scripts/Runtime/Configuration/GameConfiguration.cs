@@ -5,7 +5,7 @@ using WheelOfFortune.Gameplay;
 
 namespace WheelOfFortune.Configuration
 {
-    public sealed class GameConfiguration
+    public sealed class GameConfiguration : IGameConfiguration
     {
         #region Fields
 
@@ -79,6 +79,16 @@ namespace WheelOfFortune.Configuration
         public ZoneTypeModel GetZoneType(ZoneTypeDefinition definition)
         {
             return _zoneTypes[definition];
+        }
+
+        public ZoneTypeModel GetZoneType(int zone)
+        {
+            return ZoneRules.GetZoneType(zone);
+        }
+
+        public int GetNextZoneOfType(int fromZone, ZoneTypeModel zoneType)
+        {
+            return ZoneRules.GetNextZoneOfType(fromZone, zoneType);
         }
 
         #endregion

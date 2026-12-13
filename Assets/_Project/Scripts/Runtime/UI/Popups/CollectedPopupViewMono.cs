@@ -9,7 +9,7 @@ using WheelOfFortune.UI.Rewards;
 
 namespace WheelOfFortune.UI.Popups
 {
-    public sealed class CollectedPopupViewMono : PopupViewMono
+    public sealed class CollectedPopupViewMono : PopupViewMono, ICollectedPopupView
     {
         #region Fields
 

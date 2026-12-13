@@ -5,7 +5,7 @@ using WheelOfFortune.Gameplay.Events;
 
 namespace WheelOfFortune.Gameplay
 {
-    public sealed class GameSession
+    public sealed class GameSession : IGameSession
     {
         #region Fields
 

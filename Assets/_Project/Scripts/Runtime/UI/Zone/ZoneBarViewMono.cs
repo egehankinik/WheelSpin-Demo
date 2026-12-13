@@ -7,7 +7,7 @@ using WheelOfFortune.UI.Common;
 
 namespace WheelOfFortune.UI.Zone
 {
-    public sealed class ZoneBarViewMono : MonoBehaviour
+    public sealed class ZoneBarViewMono : MonoBehaviour, IZoneBarView
     {
         #region Fields
 

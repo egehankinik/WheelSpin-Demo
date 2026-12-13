@@ -7,7 +7,7 @@ using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.UI.Popups
 {
-    public sealed class BombPopupViewMono : PopupViewMono
+    public sealed class BombPopupViewMono : PopupViewMono, IBombPopupView
     {
         #region Fields
 

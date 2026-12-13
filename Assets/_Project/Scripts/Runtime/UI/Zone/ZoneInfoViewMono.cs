@@ -4,7 +4,7 @@ using WheelOfFortune.Data;
 
 namespace WheelOfFortune.UI.Zone
 {
-    public sealed class ZoneInfoViewMono : MonoBehaviour
+    public sealed class ZoneInfoViewMono : MonoBehaviour, IZoneInfoView
     {
         #region Fields
 

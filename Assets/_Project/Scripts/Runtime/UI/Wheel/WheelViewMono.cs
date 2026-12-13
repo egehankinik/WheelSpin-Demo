@@ -10,7 +10,7 @@ using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.UI.Wheel
 {
-    public sealed class WheelViewMono : MonoBehaviour
+    public sealed class WheelViewMono : MonoBehaviour, IWheelView
     {
         #region Fields
 

@@ -8,7 +8,7 @@ using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.UI.Rewards
 {
-    public sealed class RewardPanelViewMono : MonoBehaviour
+    public sealed class RewardPanelViewMono : MonoBehaviour, IRewardPanelView
     {
         #region Fields
 
