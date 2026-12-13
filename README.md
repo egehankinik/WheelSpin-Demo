@@ -19,7 +19,7 @@ The code is split into layers, each in its own folder under `Assets/_Project/Scr
 
 | Layer | Classes | Responsibility |
 |---|---|---|
-| **Data** | `RewardDefinition`, `WheelDefinition`, `ZoneTypeDefinition`, `ZoneSettings`, `EconomySettings`, `ZoneTheme`, `SliceType`, `RewardType` | ScriptableObjects that hold all content and tuning, edited in the Inspector. They only store data and validate it in the editor. They do not reference any other layer. |
+| **Data** | `RewardDefinition`, `WheelDefinition`, `ZoneTypeDefinition`, `ZoneSettings`, `EconomySettings`, `ZoneTheme`, `SliceType`, `RewardType`, `ConfigKeyRules` | ScriptableObjects that hold all content and tuning, edited in the Inspector. They only store data and validate it in the editor (`ConfigKeyRules` checks save keys). They do not reference any other layer. |
 | **Gameplay** | `GameSession` (`IGameSession`), `ZoneRules` (`IZoneRules`), `EconomyRules` (`IEconomyRules`), `RewardInventory`, `IWallet`, `IItemStorage`, `IRandomProvider`, models (`RewardModel` with `CurrencyRewardModel` and `ItemRewardModel`, `SliceModel` with `RewardSliceModel` and `BombSliceModel`, `WheelModel`, `ZoneTypeModel`, `WheelTierModel`) | Plain C# with no MonoBehaviours and no ScriptableObjects. Owns every game rule: zone types, bomb counts, which wheel a zone uses, reward growth, leaving, bombs, the escalating revive cost, and banking collected rewards. |
 | **Configuration** | `GameConfiguration` (`IGameConfiguration`) | The thin layer between Data and Gameplay. Turns the ScriptableObjects into Gameplay models once at startup, picking the model class from each slice and reward type, and maps models back to their assets when the UI needs an icon or a wheel sprite. |
 | **Core** | `IEventBus`, `EventBus`, `IGameEvent` | A typed publish/subscribe event bus shared by the other layers. |
@@ -54,7 +54,7 @@ The game has a single scene, `Assets/_Project/Scenes/WheelGame`, which is the on
 
 - **Zone types** are `ZoneTypeDefinition` assets with an interval (every Nth zone; 0 marks the default type), an *Is Safe* flag (no bomb, the player may leave; risky zone wheels need exactly one bomb) and a list of wheel tiers. When several types match a zone, the largest interval wins, so zone 30 is a super zone rather than a safe zone. Adding a new zone type means creating an asset and adding it to `zone_settings`.
 - **Wheel tiers** unlock better wheels at later zones. The normal wheel changes at zones 1, 6, 16 and 31, right after safe zones. Reward amounts also grow every zone.
-- **Rewards and currencies** are `RewardDefinition` assets with a type: *Currency* rewards go to the wallet and can pay for revives, *Item* rewards go to the item storage. Both are saved under their id, so a new currency or item is just a new asset. A new reward or slice kind is a new type value and a new model class; `GameSession` does not change, because each slice resolves itself and each reward banks itself. The revive currency, base cost and cost multiplier are set in `economy_settings`.
+- **Rewards and currencies** are `RewardDefinition` assets with a type: *Currency* rewards go to the wallet and can pay for revives, *Item* rewards go to the item storage. Both are saved under their id, so a new currency or item is just a new asset. A new *kind* of reward or slice does need code, but only a new type value and a new model class; `GameSession` does not change, because each slice resolves itself and each reward banks itself. The revive currency, base cost and cost multiplier are set in `economy_settings`.
 - **Zone styles** in `ZoneTheme` are a list of zone type and style pairs, with a default style for types that have no entry.
 - **Zone info boxes** in the top right are `ZoneInfoEntryViewMono` components that each point to a zone type. Adding a box means duplicating it in the prefab.
 - **Animations**: every duration, ease and target value is a serialized field on the view that plays it.
@@ -83,7 +83,7 @@ All five patterns below are covered in the "Must watch and learn" resources: Uni
 
 ### 3. Object Pool
 
-- **Where:** `RewardPanelViewMono` keeps a `Stack<RewardRowViewMono>` of rows; `RewardFlyAnimatorMono` reuses its flying icons; `ZoneBarViewMono` recycles a fixed set of 15 `ZoneCellViewMono`s and renumbers them after each shift.
+- **Where:** `RewardPanelViewMono` keeps a `Stack<RewardRowViewMono>` of rows; `CollectedPopupViewMono` reuses its summary rows between runs; `RewardFlyAnimatorMono` reuses its flying icons; `ZoneBarViewMono` recycles a fixed set of 15 `ZoneCellViewMono`s and renumbers them after each shift.
 - **Why:** these objects appear and disappear constantly, on every reward and every zone change. Reusing them avoids `Instantiate`/`Destroy` and garbage collection spikes, which matters on mobile.
 - **Without it:** the panel would instantiate a row per reward and destroy all rows on restart, the fly animation would create and destroy five images per spin, and the zone bar would destroy and create cells every zone. That means garbage collection, possible hitches mid-animation, and more UI rebuild work.
 
