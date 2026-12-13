@@ -1,30 +1,36 @@
 using System;
+using System.Collections.Generic;
 using WheelOfFortune.Core.Events;
 using WheelOfFortune.Gameplay.Events;
 
 namespace WheelOfFortune.Gameplay
 {
-    public sealed class GameSession
+    public sealed class GameSession : IGameSession
     {
         #region Fields
 
-        private readonly ZoneRules _rules;
-        private readonly EconomyRules _economy;
+        private readonly IZoneRules _rules;
+        private readonly IEconomyRules _economy;
         private readonly IRandomProvider _random;
         private readonly IWallet _wallet;
+        private readonly IItemStorage _items;
         private readonly IEventBus _events;
+        private readonly SpinOutcomeReceiver _outcomeReceiver;
         private SpinResult _pendingResult;
+        private int _revivesUsedThisRun;
 
         #endregion
 
-        public GameSession(ZoneRules rules, EconomyRules economy, IRandomProvider random, IWallet wallet, IEventBus events)
+        public GameSession(IZoneRules rules, IEconomyRules economy, IRandomProvider random, IWallet wallet, IItemStorage items, IEventBus events)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _economy = economy ?? throw new ArgumentNullException(nameof(economy));
             _random = random ?? throw new ArgumentNullException(nameof(random));
             _wallet = wallet ?? throw new ArgumentNullException(nameof(wallet));
+            _items = items ?? throw new ArgumentNullException(nameof(items));
             _events = events ?? throw new ArgumentNullException(nameof(events));
             Inventory = new RewardInventory(_events);
+            _outcomeReceiver = new SpinOutcomeReceiver(this);
         }
 
         #region Properties
@@ -58,9 +64,14 @@ namespace WheelOfFortune.Gameplay
             get { return State == SessionState.Idle && _rules.CanLeaveFrom(CurrentZoneType); }
         }
 
+        public int CurrentReviveCost
+        {
+            get { return _economy.GetReviveCost(_revivesUsedThisRun); }
+        }
+
         public bool IsReviveAllowed
         {
-            get { return State == SessionState.Lost && _wallet.GetBalance(_economy.ReviveCurrency) >= _economy.ReviveCost; }
+            get { return State == SessionState.Lost && _wallet.GetBalance(_economy.ReviveCurrency) >= CurrentReviveCost; }
         }
 
         #endregion
@@ -69,13 +80,7 @@ namespace WheelOfFortune.Gameplay
 
         public int GetSliceAmount(int sliceIndex)
         {
-            var slice = CurrentWheel.Slices[sliceIndex];
-            if (slice.IsBomb)
-            {
-                return 0;
-            }
-
-            return _rules.GetScaledAmount(slice.BaseAmount, CurrentZone);
+            return CurrentWheel.Slices[sliceIndex].GetAmount(_rules, CurrentZone);
         }
 
         public bool TryStartRun()
@@ -112,14 +117,12 @@ namespace WheelOfFortune.Gameplay
                 return;
             }
 
-            if (_pendingResult.IsBomb)
+            _pendingResult.Slice.Resolve(_outcomeReceiver, _pendingResult.Amount);
+            if (State != SessionState.Spinning)
             {
-                SetState(SessionState.Lost);
-                _events.Publish(new BombHitEvent(_economy.ReviveCost, IsReviveAllowed));
                 return;
             }
 
-            Inventory.Add(_pendingResult.Reward, _pendingResult.Amount);
             SetZone(CurrentZone + 1);
             SetState(SessionState.Idle);
         }
@@ -131,25 +134,27 @@ namespace WheelOfFortune.Gameplay
                 return false;
             }
 
-            foreach (var collected in Inventory.Amounts)
+            var collectedRewards = new List<CollectedReward>(Inventory.Rewards.Count);
+            foreach (var reward in Inventory.Rewards)
             {
-                if (collected.Key.IsCurrency)
-                {
-                    _wallet.Add(collected.Key, collected.Value);
-                }
+                var amount = Inventory.GetAmount(reward);
+                reward.Bank(_wallet, _items, amount);
+                collectedRewards.Add(new CollectedReward(reward, amount));
             }
 
             SetState(SessionState.Collected);
-            _events.Publish(new RewardsCollectedEvent(_wallet.GetBalance(_economy.ReviveCurrency)));
+            _events.Publish(new RewardsCollectedEvent(collectedRewards, _wallet.GetBalance(_economy.ReviveCurrency)));
             return true;
         }
 
         public bool TryRevive()
         {
-            if (!IsReviveAllowed || !_wallet.TrySpend(_economy.ReviveCurrency, _economy.ReviveCost))
+            if (!IsReviveAllowed || !_wallet.TrySpend(_economy.ReviveCurrency, CurrentReviveCost))
             {
                 return false;
             }
+
+            _revivesUsedThisRun++;
 
             SetZone(CurrentZone + 1);
             SetState(SessionState.Idle);
@@ -171,9 +176,16 @@ namespace WheelOfFortune.Gameplay
 
         #region Private Methods
 
+        private void HitBomb()
+        {
+            SetState(SessionState.Lost);
+            _events.Publish(new BombHitEvent(CurrentReviveCost, IsReviveAllowed));
+        }
+
         private void BeginRun()
         {
             Inventory.Clear();
+            _revivesUsedThisRun = 0;
             SetZone(1);
             SetState(SessionState.Idle);
         }
@@ -188,6 +200,30 @@ namespace WheelOfFortune.Gameplay
         {
             State = state;
             _events.Publish(new SessionStateChangedEvent(State));
+        }
+
+        #endregion
+
+        #region Nested Types
+
+        private sealed class SpinOutcomeReceiver : ISpinOutcomeReceiver
+        {
+            private readonly GameSession _session;
+
+            public SpinOutcomeReceiver(GameSession session)
+            {
+                _session = session;
+            }
+
+            public void GrantReward(RewardModel reward, int amount)
+            {
+                _session.Inventory.Add(reward, amount);
+            }
+
+            public void HitBomb()
+            {
+                _session.HitBomb();
+            }
         }
 
         #endregion

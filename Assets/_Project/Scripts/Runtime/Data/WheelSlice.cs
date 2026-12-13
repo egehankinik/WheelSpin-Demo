@@ -6,9 +6,14 @@ namespace WheelOfFortune.Data
     [Serializable]
     public struct WheelSlice
     {
-        [SerializeField] private RewardDefinition _reward;
-        [SerializeField, Min(1)] private int _baseAmount;
-        [SerializeField] private bool _isBomb;
+        [SerializeField] private SliceType _type;
+        [SerializeField, Tooltip("Used by reward slices.")] private RewardDefinition _reward;
+        [SerializeField, Min(1), Tooltip("Used by reward slices.")] private int _baseAmount;
+
+        public SliceType Type
+        {
+            get { return _type; }
+        }
 
         public RewardDefinition Reward
         {
@@ -18,11 +23,6 @@ namespace WheelOfFortune.Data
         public int BaseAmount
         {
             get { return _baseAmount; }
-        }
-
-        public bool IsBomb
-        {
-            get { return _isBomb; }
         }
     }
 }

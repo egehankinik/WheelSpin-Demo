@@ -2,30 +2,48 @@ using System;
 
 namespace WheelOfFortune.Gameplay
 {
-    public sealed class EconomyRules
+    public sealed class EconomyRules : IEconomyRules
     {
-        public EconomyRules(RewardModel reviveCurrency, int reviveCost)
+        public EconomyRules(CurrencyRewardModel reviveCurrency, int baseReviveCost, float reviveCostMultiplier)
         {
             if (reviveCurrency == null)
             {
                 throw new ArgumentNullException(nameof(reviveCurrency));
             }
 
-            if (!reviveCurrency.IsCurrency)
+            if (baseReviveCost < 0)
             {
-                throw new ArgumentException($"{reviveCurrency.Id} is not a currency.", nameof(reviveCurrency));
+                throw new ArgumentOutOfRangeException(nameof(baseReviveCost));
             }
 
-            if (reviveCost < 0)
+            if (reviveCostMultiplier < 1f)
             {
-                throw new ArgumentOutOfRangeException(nameof(reviveCost));
+                throw new ArgumentOutOfRangeException(nameof(reviveCostMultiplier), "Revive cost must not get cheaper.");
             }
 
             ReviveCurrency = reviveCurrency;
-            ReviveCost = reviveCost;
+            BaseReviveCost = baseReviveCost;
+            ReviveCostMultiplier = reviveCostMultiplier;
         }
 
-        public RewardModel ReviveCurrency { get; }
-        public int ReviveCost { get; }
+        public CurrencyRewardModel ReviveCurrency { get; }
+        public int BaseReviveCost { get; }
+        public float ReviveCostMultiplier { get; }
+
+        public int GetReviveCost(int revivesUsedThisRun)
+        {
+            if (revivesUsedThisRun < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(revivesUsedThisRun));
+            }
+
+            var cost = BaseReviveCost * Math.Pow(ReviveCostMultiplier, revivesUsedThisRun);
+            if (cost >= int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+
+            return (int)Math.Round(cost, MidpointRounding.AwayFromZero);
+        }
     }
 }

@@ -7,14 +7,9 @@ using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.UI.Popups
 {
-    public sealed class BombPopupViewMono : PopupViewMono
+    public sealed class BombPopupViewMono : PopupViewMono, IBombPopupView
     {
         #region Fields
-
-        private const string CONTENT_NAME = "ui_popup_bomb_content";
-        private const string GIVE_UP_BUTTON_NAME = "ui_button_bomb_give_up";
-        private const string REVIVE_BUTTON_NAME = "ui_button_bomb_revive";
-        private const string REVIVE_COST_TEXT_NAME = "ui_text_bomb_revive_cost_value";
 
         [SerializeField] private Button _giveUpButton;
         [SerializeField] private Button _reviveButton;
@@ -28,7 +23,7 @@ namespace WheelOfFortune.UI.Popups
 
         protected override string ContentName
         {
-            get { return CONTENT_NAME; }
+            get { return UiElementNames.BombPopup.CONTENT_NAME; }
         }
 
         #endregion
@@ -70,12 +65,12 @@ namespace WheelOfFortune.UI.Popups
 
         private void HandleGiveUpClicked()
         {
-            _events.Publish(new GiveUpRequestedEvent());
+            _events?.Publish(new GiveUpRequestedEvent());
         }
 
         private void HandleReviveClicked()
         {
-            _events.Publish(new ReviveRequestedEvent());
+            _events?.Publish(new ReviveRequestedEvent());
         }
 
         #endregion
@@ -86,9 +81,9 @@ namespace WheelOfFortune.UI.Popups
         protected override void OnValidate()
         {
             base.OnValidate();
-            _giveUpButton = UiReferenceFinder.Find<Button>(this, GIVE_UP_BUTTON_NAME);
-            _reviveButton = UiReferenceFinder.Find<Button>(this, REVIVE_BUTTON_NAME);
-            _reviveCostText = UiReferenceFinder.Find<TMP_Text>(this, REVIVE_COST_TEXT_NAME);
+            _giveUpButton = UiReferenceFinder.Find<Button>(this, UiElementNames.BombPopup.GIVE_UP_BUTTON_NAME);
+            _reviveButton = UiReferenceFinder.Find<Button>(this, UiElementNames.BombPopup.REVIVE_BUTTON_NAME);
+            _reviveCostText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.BombPopup.REVIVE_COST_TEXT_NAME);
         }
 #endif
 

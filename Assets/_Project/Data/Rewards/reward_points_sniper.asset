@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: WheelOfFortune.Runtime::WheelOfFortune.Data.RewardDefinition
   _id: points_sniper
   _icon: {fileID: 21300000, guid: fe9bd77624ec8c049b631b1f3a5f66a4, type: 3}
-  _isCurrency: 0
+  _type: 0
   _startingBalance: 0

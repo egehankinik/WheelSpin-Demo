@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: WheelOfFortune.Runtime::WheelOfFortune.Data.RewardDefinition
   _id: weapon_tier1_shotgun
   _icon: {fileID: 21300000, guid: a001d4a75a22b5740bc6d44415b13035, type: 3}
-  _isCurrency: 0
+  _type: 0
   _startingBalance: 0

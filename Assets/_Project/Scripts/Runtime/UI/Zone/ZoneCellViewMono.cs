@@ -9,8 +9,6 @@ namespace WheelOfFortune.UI.Zone
     {
         #region Fields
 
-        private const string NUMBER_TEXT_NAME = "ui_text_zone_number_value";
-
         [SerializeField] private RectTransform _rectTransform;
         [SerializeField] private TMP_Text _numberText;
         [SerializeField] private Ease _colorEase = Ease.OutQuad;
@@ -86,7 +84,7 @@ namespace WheelOfFortune.UI.Zone
         private void OnValidate()
         {
             _rectTransform = (RectTransform)transform;
-            _numberText = UiReferenceFinder.Find<TMP_Text>(this, NUMBER_TEXT_NAME);
+            _numberText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.ZoneCell.NUMBER_TEXT_NAME);
         }
 #endif
 

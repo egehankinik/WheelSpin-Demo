@@ -9,8 +9,6 @@ namespace WheelOfFortune.UI.Zone
     {
         #region Fields
 
-        private const string VALUE_SUFFIX = "_value";
-
         [SerializeField] private ZoneTypeDefinition _zoneType;
         [SerializeField] private TMP_Text _zoneText;
 
@@ -39,7 +37,7 @@ namespace WheelOfFortune.UI.Zone
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _zoneText = UiReferenceFinder.FindWithSuffix<TMP_Text>(this, VALUE_SUFFIX);
+            _zoneText = UiReferenceFinder.FindWithSuffix<TMP_Text>(this, UiElementNames.Common.VALUE_SUFFIX);
             if (!_zoneType)
             {
                 Debug.LogError($"{name}: zone type is not assigned.", this);

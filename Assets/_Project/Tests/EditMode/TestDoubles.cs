@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using WheelOfFortune.Gameplay;
 
@@ -16,14 +15,14 @@ namespace WheelOfFortune.Tests
 
     internal sealed class FakeWallet : IWallet
     {
-        private readonly Dictionary<RewardModel, int> _balances = new Dictionary<RewardModel, int>();
+        private readonly Dictionary<CurrencyRewardModel, int> _balances = new Dictionary<CurrencyRewardModel, int>();
 
-        public void SetBalance(RewardModel currency, int balance)
+        public void SetBalance(CurrencyRewardModel currency, int balance)
         {
             _balances[currency] = balance;
         }
 
-        public int GetBalance(RewardModel currency)
+        public int GetBalance(CurrencyRewardModel currency)
         {
             if (_balances.TryGetValue(currency, out var balance))
             {
@@ -33,17 +32,12 @@ namespace WheelOfFortune.Tests
             return currency.StartingBalance;
         }
 
-        public void Add(RewardModel currency, int amount)
+        public void Add(CurrencyRewardModel currency, int amount)
         {
-            if (!currency.IsCurrency)
-            {
-                throw new ArgumentException($"{currency.Id} is not a currency.", nameof(currency));
-            }
-
             _balances[currency] = GetBalance(currency) + amount;
         }
 
-        public bool TrySpend(RewardModel currency, int amount)
+        public bool TrySpend(CurrencyRewardModel currency, int amount)
         {
             var balance = GetBalance(currency);
             if (balance < amount)
@@ -56,16 +50,91 @@ namespace WheelOfFortune.Tests
         }
     }
 
-    internal static class TestModels
+    internal sealed class FakeItemStorage : IItemStorage
     {
-        public static RewardModel Item(string id)
+        private readonly Dictionary<ItemRewardModel, int> _counts = new Dictionary<ItemRewardModel, int>();
+
+        public int GetCount(ItemRewardModel item)
         {
-            return new RewardModel(id, false, 0);
+            if (_counts.TryGetValue(item, out var count))
+            {
+                return count;
+            }
+
+            return 0;
         }
 
-        public static RewardModel Currency(string id, int startingBalance = 0)
+        public void Add(ItemRewardModel item, int amount)
         {
-            return new RewardModel(id, true, startingBalance);
+            _counts[item] = GetCount(item) + amount;
+        }
+    }
+
+    internal sealed class StubZoneRules : IZoneRules
+    {
+        private readonly ZoneTypeModel _zoneType;
+
+        public StubZoneRules(ZoneTypeModel zoneType)
+        {
+            _zoneType = zoneType;
+        }
+
+        public bool IsLeaveAllowedEverywhere { get; set; }
+
+        public bool CanLeaveFrom(ZoneTypeModel zoneType)
+        {
+            return IsLeaveAllowedEverywhere;
+        }
+
+        public ZoneTypeModel GetZoneType(int zone)
+        {
+            return _zoneType;
+        }
+
+        public WheelModel GetWheel(int zone)
+        {
+            return _zoneType.GetWheel(zone);
+        }
+
+        public int GetNextZoneOfType(int fromZone, ZoneTypeModel zoneType)
+        {
+            return fromZone;
+        }
+
+        public int GetScaledAmount(int baseAmount, int zone)
+        {
+            return baseAmount * zone;
+        }
+    }
+
+    internal sealed class StubEconomyRules : IEconomyRules
+    {
+        private readonly int _reviveCost;
+
+        public StubEconomyRules(CurrencyRewardModel reviveCurrency, int reviveCost)
+        {
+            ReviveCurrency = reviveCurrency;
+            _reviveCost = reviveCost;
+        }
+
+        public CurrencyRewardModel ReviveCurrency { get; }
+
+        public int GetReviveCost(int revivesUsedThisRun)
+        {
+            return _reviveCost;
+        }
+    }
+
+    internal static class TestModels
+    {
+        public static ItemRewardModel Item(string id)
+        {
+            return new ItemRewardModel(id);
+        }
+
+        public static CurrencyRewardModel Currency(string id, int startingBalance = 0)
+        {
+            return new CurrencyRewardModel(id, startingBalance);
         }
 
         public static WheelModel Wheel(params SliceModel[] slices)

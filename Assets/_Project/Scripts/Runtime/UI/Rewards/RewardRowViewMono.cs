@@ -10,10 +10,6 @@ namespace WheelOfFortune.UI.Rewards
     {
         #region Fields
 
-        private const string ANIMATION_ROOT_NAME = "ui_reward_row_animation";
-        private const string ICON_IMAGE_NAME = "ui_image_reward_row_icon_value";
-        private const string AMOUNT_TEXT_NAME = "ui_text_reward_row_amount_value";
-
         [SerializeField] private RectTransform _animationRoot;
         [SerializeField] private Image _iconImage;
         [SerializeField] private TMP_Text _amountText;
@@ -93,9 +89,9 @@ namespace WheelOfFortune.UI.Rewards
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _animationRoot = UiReferenceFinder.Find<RectTransform>(this, ANIMATION_ROOT_NAME);
-            _iconImage = UiReferenceFinder.Find<Image>(this, ICON_IMAGE_NAME);
-            _amountText = UiReferenceFinder.Find<TMP_Text>(this, AMOUNT_TEXT_NAME);
+            _animationRoot = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.RewardRow.ANIMATION_ROOT_NAME);
+            _iconImage = UiReferenceFinder.Find<Image>(this, UiElementNames.RewardRow.ICON_IMAGE_NAME);
+            _amountText = UiReferenceFinder.Find<TMP_Text>(this, UiElementNames.RewardRow.AMOUNT_TEXT_NAME);
         }
 #endif
 

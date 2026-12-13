@@ -7,12 +7,9 @@ using WheelOfFortune.UI.Common;
 
 namespace WheelOfFortune.UI.Zone
 {
-    public sealed class ZoneBarViewMono : MonoBehaviour
+    public sealed class ZoneBarViewMono : MonoBehaviour, IZoneBarView
     {
         #region Fields
-
-        private const string CONTENT_NAME = "ui_zone_bar_content";
-        private const string CURRENT_FRAME_NAME = "ui_image_zone_current_frame_value";
 
         [SerializeField] private ZoneTheme _theme;
         [SerializeField] private RectTransform _content;
@@ -55,9 +52,9 @@ namespace WheelOfFortune.UI.Zone
         public void Initialize(Func<int, ZoneTypeDefinition> zoneTypeAt)
         {
             _zoneTypeAt = zoneTypeAt;
-            for (var i = 0; i < _cells.Length; i++)
+            for (var cellIndex = 0; cellIndex < _cells.Length; cellIndex++)
             {
-                _cells[i].SetPosition((i - CenterIndex) * _cellWidth);
+                _cells[cellIndex].SetPosition((cellIndex - CenterIndex) * _cellWidth);
             }
         }
 
@@ -97,17 +94,17 @@ namespace WheelOfFortune.UI.Zone
 
         private void ColorCells(int firstCellBaseZone, int currentZone, float duration)
         {
-            for (var i = 0; i < _cells.Length; i++)
+            for (var cellIndex = 0; cellIndex < _cells.Length; cellIndex++)
             {
-                var cellZone = firstCellBaseZone + i - CenterIndex;
+                var cellZone = firstCellBaseZone + cellIndex - CenterIndex;
                 if (cellZone < 1)
                 {
-                    _cells[i].Hide();
+                    _cells[cellIndex].Hide();
                     continue;
                 }
 
                 var color = _theme.GetNumberColor(_zoneTypeAt(cellZone), cellZone == currentZone, cellZone < currentZone);
-                _cells[i].Show(cellZone, color, duration);
+                _cells[cellIndex].Show(cellZone, color, duration);
             }
         }
 
@@ -142,8 +139,8 @@ namespace WheelOfFortune.UI.Zone
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _content = UiReferenceFinder.Find<RectTransform>(this, CONTENT_NAME);
-            _currentFrameImage = UiReferenceFinder.Find<Image>(this, CURRENT_FRAME_NAME);
+            _content = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.ZoneBar.CONTENT_NAME);
+            _currentFrameImage = UiReferenceFinder.Find<Image>(this, UiElementNames.ZoneBar.CURRENT_FRAME_NAME);
             _cells = GetComponentsInChildren<ZoneCellViewMono>(true);
         }
 #endif

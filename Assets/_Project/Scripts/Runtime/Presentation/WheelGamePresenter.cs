@@ -1,9 +1,11 @@
 using System;
+using System.Collections.Generic;
 using WheelOfFortune.Configuration;
 using WheelOfFortune.Core.Events;
 using WheelOfFortune.Data;
 using WheelOfFortune.Gameplay;
 using WheelOfFortune.Gameplay.Events;
+using WheelOfFortune.UI.Common;
 using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.Presentation
@@ -13,14 +15,15 @@ namespace WheelOfFortune.Presentation
         #region Fields
 
         private readonly IEventBus _events;
-        private readonly GameSession _session;
-        private readonly GameConfiguration _configuration;
-        private readonly WheelGameViews _views;
+        private readonly IGameSession _session;
+        private readonly IGameConfiguration _configuration;
+        private readonly IWheelGameViews _views;
+        private readonly List<RewardDisplay> _rewardDisplays = new List<RewardDisplay>();
         private SpinResult _currentSpin;
 
         #endregion
 
-        public WheelGamePresenter(IEventBus events, GameSession session, GameConfiguration configuration, WheelGameViews views)
+        public WheelGamePresenter(IEventBus events, IGameSession session, IGameConfiguration configuration, IWheelGameViews views)
         {
             _events = events ?? throw new ArgumentNullException(nameof(events));
             _session = session ?? throw new ArgumentNullException(nameof(session));
@@ -110,7 +113,13 @@ namespace WheelOfFortune.Presentation
 
         private void HandleRewardsCollected(RewardsCollectedEvent collected)
         {
-            _views.CollectedPopupView.Show(collected.ReviveCurrencyBalance);
+            _rewardDisplays.Clear();
+            foreach (var reward in collected.Rewards)
+            {
+                _rewardDisplays.Add(new RewardDisplay(_configuration.GetDefinition(reward.Reward).Icon, reward.Amount));
+            }
+
+            _views.CollectedPopupView.Show(_rewardDisplays, collected.ReviveCurrencyBalance);
         }
 
         #endregion
@@ -165,13 +174,24 @@ namespace WheelOfFortune.Presentation
 
         private void HandleWheelStopped()
         {
-            if (_currentSpin.IsBomb)
+            if (_currentSpin.Slice is RewardSliceModel rewardSlice)
+            {
+                PlayRewardFly(rewardSlice);
+                return;
+            }
+
+            if (_currentSpin.Slice is BombSliceModel)
             {
                 _views.WheelView.PlayBombHit(_session.CompleteSpin);
                 return;
             }
 
-            var reward = _configuration.GetDefinition(_currentSpin.Reward);
+            _session.CompleteSpin();
+        }
+
+        private void PlayRewardFly(RewardSliceModel rewardSlice)
+        {
+            var reward = _configuration.GetDefinition(rewardSlice.Reward);
             var from = _views.WheelView.GetSliceIconRect(_currentSpin.SliceIndex);
             var to = _views.RewardPanelView.GetIconTarget(reward);
             _views.RewardFlyAnimator.Play(reward.Icon, from, to, _session.CompleteSpin);
@@ -179,12 +199,12 @@ namespace WheelOfFortune.Presentation
 
         private ZoneTypeDefinition GetZoneTypeDefinition(int zone)
         {
-            return _configuration.GetDefinition(_configuration.ZoneRules.GetZoneType(zone));
+            return _configuration.GetDefinition(_configuration.GetZoneType(zone));
         }
 
         private int GetNextZoneOfType(ZoneTypeDefinition zoneType)
         {
-            return _configuration.ZoneRules.GetNextZoneOfType(_session.CurrentZone, _configuration.GetZoneType(zoneType));
+            return _configuration.GetNextZoneOfType(_session.CurrentZone, _configuration.GetZoneType(zoneType));
         }
 
         #endregion

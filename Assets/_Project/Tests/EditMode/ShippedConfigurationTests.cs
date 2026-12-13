@@ -50,14 +50,24 @@ namespace WheelOfFortune.Tests
         }
 
         [Test]
-        public void EverySafeZoneIsBombFree_AndEveryRiskyZoneHasABomb()
+        public void EverySafeZoneHasNoBomb_AndEveryRiskyZoneHasExactlyOne()
         {
             for (var zone = 1; zone <= ZONES_TO_CHECK; zone++)
             {
                 var zoneType = _rules.GetZoneType(zone);
                 var wheel = _rules.GetWheel(zone);
+                var expectedBombCount = zoneType.IsSafe ? 0 : 1;
                 Assert.IsNotNull(wheel, $"Zone {zone} has no wheel");
-                Assert.AreEqual(!zoneType.IsSafe, wheel.HasBomb, $"Zone {zone} ({_configuration.GetDefinition(zoneType).name})");
+                Assert.AreEqual(expectedBombCount, wheel.BombCount, $"Zone {zone} ({_configuration.GetDefinition(zoneType).name})");
+            }
+        }
+
+        [Test]
+        public void EveryShippedWheelAsset_HasAtMostOneBomb()
+        {
+            foreach (var wheel in _configuration.WheelDefinitions)
+            {
+                Assert.LessOrEqual(wheel.BombCount, 1, wheel.name);
             }
         }
 
@@ -101,7 +111,7 @@ namespace WheelOfFortune.Tests
         [Test]
         public void SessionBuiltFromShippedSettings_DoesNotAllowLeavingAtStart()
         {
-            var session = new GameSession(_rules, _configuration.EconomyRules, new FixedRandomProvider(), new FakeWallet(), new EventBus());
+            var session = new GameSession(_rules, _configuration.EconomyRules, new FixedRandomProvider(), new FakeWallet(), new FakeItemStorage(), new EventBus());
 
             session.TryStartRun();
 
@@ -113,9 +123,42 @@ namespace WheelOfFortune.Tests
         {
             var economy = _configuration.EconomyRules;
 
-            Assert.Greater(economy.ReviveCost, 0);
-            Assert.IsTrue(economy.ReviveCurrency.IsCurrency);
-            Assert.GreaterOrEqual(economy.ReviveCurrency.StartingBalance, economy.ReviveCost);
+            Assert.Greater(economy.GetReviveCost(0), 0);
+            Assert.GreaterOrEqual(economy.ReviveCurrency.StartingBalance, economy.GetReviveCost(0));
+        }
+
+        [Test]
+        public void ShippedSaveKeys_AreValidAndDoNotOverlap()
+        {
+            var economySettings = AssetDatabase.LoadAssetAtPath<EconomySettings>(ECONOMY_SETTINGS_PATH);
+
+            Assert.IsTrue(ConfigKeyRules.IsValidKey(economySettings.WalletKeyPrefix));
+            Assert.IsTrue(ConfigKeyRules.IsValidKey(economySettings.ItemStorageKeyPrefix));
+            Assert.AreNotEqual(economySettings.WalletKeyPrefix, economySettings.ItemStorageKeyPrefix);
+        }
+
+        [Test]
+        public void ShippedRewardIds_AreValidSaveKeys()
+        {
+            foreach (var wheel in _configuration.WheelDefinitions)
+            {
+                foreach (var slice in wheel.Slices)
+                {
+                    if (slice.Type == SliceType.Reward)
+                    {
+                        Assert.IsTrue(ConfigKeyRules.IsValidKey(slice.Reward.Id), $"{slice.Reward.name} in {wheel.name}");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void ShippedEconomy_MakesEachReviveInARunMoreExpensive()
+        {
+            var economy = _configuration.EconomyRules;
+
+            Assert.Greater(economy.GetReviveCost(1), economy.GetReviveCost(0));
+            Assert.Greater(economy.GetReviveCost(2), economy.GetReviveCost(1));
         }
 
         #endregion

@@ -19,9 +19,9 @@ namespace WheelOfFortune.Tests
         public void SetUp()
         {
             var reward = TestModels.Item("item");
-            _earlyWheel = TestModels.Wheel(new SliceModel(reward, 1), SliceModel.Bomb());
-            _lateWheel = TestModels.Wheel(new SliceModel(reward, 5), SliceModel.Bomb());
-            var safeWheel = TestModels.Wheel(new SliceModel(reward, 1));
+            _earlyWheel = TestModels.Wheel(new RewardSliceModel(reward, 1), new BombSliceModel());
+            _lateWheel = TestModels.Wheel(new RewardSliceModel(reward, 5), new BombSliceModel());
+            var safeWheel = TestModels.Wheel(new RewardSliceModel(reward, 1));
 
             _normal = TestModels.ZoneType(0, false, new WheelTierModel(1, _earlyWheel), new WheelTierModel(10, _lateWheel));
             _safe = TestModels.ZoneType(5, true, new WheelTierModel(1, safeWheel));

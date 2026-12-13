@@ -2,8 +2,8 @@
 
 Vertigo Games case project, a wheel-of-fortune version of Critical Strike's Card Game.
 
-- **Unity:** 6000.3.23f1
-- **Dependencies:** DOTween (free), TextMeshPro
+- **Unity:** 2021.3.45f2 LTS
+- **Dependencies:** DOTween (free), TextMeshPro, Addressables, Input System
 - **Run:** open `Assets/_Project/Scenes/WheelGame`, or install the APK from [Releases](../../releases)
 - **Tests:** Window → General → Test Runner → EditMode → Run All
 
@@ -19,20 +19,20 @@ The code is split into layers, each in its own folder under `Assets/_Project/Scr
 
 | Layer | Classes | Responsibility |
 |---|---|---|
-| **Data** | `RewardDefinition`, `WheelDefinition`, `ZoneTypeDefinition`, `ZoneSettings`, `EconomySettings`, `ZoneTheme` | ScriptableObjects that hold all content and tuning, edited in the Inspector. They only store data and validate it in the editor. They do not reference any other layer. |
-| **Gameplay** | `GameSession`, `ZoneRules`, `EconomyRules`, `RewardInventory`, `IWallet`, `IRandomProvider`, models (`RewardModel`, `WheelModel`, `SliceModel`, `ZoneTypeModel`, `WheelTierModel`) | Plain C# with no MonoBehaviours and no ScriptableObjects. Owns every game rule: zone types, which wheel a zone uses, reward growth, leaving, bombs, revive cost and payment, depositing currencies. |
-| **Configuration** | `GameConfiguration` | The thin layer between Data and Gameplay. Turns the ScriptableObjects into Gameplay models once at startup, and maps models back to their assets when the UI needs an icon or a wheel sprite. |
+| **Data** | `RewardDefinition`, `WheelDefinition`, `ZoneTypeDefinition`, `ZoneSettings`, `EconomySettings`, `ZoneTheme`, `SliceType`, `RewardType` | ScriptableObjects that hold all content and tuning, edited in the Inspector. They only store data and validate it in the editor. They do not reference any other layer. |
+| **Gameplay** | `GameSession` (`IGameSession`), `ZoneRules` (`IZoneRules`), `EconomyRules` (`IEconomyRules`), `RewardInventory`, `IWallet`, `IItemStorage`, `IRandomProvider`, models (`RewardModel` with `CurrencyRewardModel` and `ItemRewardModel`, `SliceModel` with `RewardSliceModel` and `BombSliceModel`, `WheelModel`, `ZoneTypeModel`, `WheelTierModel`) | Plain C# with no MonoBehaviours and no ScriptableObjects. Owns every game rule: zone types, bomb counts, which wheel a zone uses, reward growth, leaving, bombs, the escalating revive cost, and banking collected rewards. |
+| **Configuration** | `GameConfiguration` (`IGameConfiguration`) | The thin layer between Data and Gameplay. Turns the ScriptableObjects into Gameplay models once at startup, picking the model class from each slice and reward type, and maps models back to their assets when the UI needs an icon or a wheel sprite. |
 | **Core** | `IEventBus`, `EventBus`, `IGameEvent` | A typed publish/subscribe event bus shared by the other layers. |
-| **UI** | `WheelViewMono`, `ZoneBarViewMono`, `ZoneInfoViewMono`, `RewardPanelViewMono`, `RewardFlyAnimatorMono`, popups | Passive views. They display what they are given, play DOTween animations and publish the player's requests. They contain no game rules. |
-| **Presentation** | `WheelGameBootstrapMono`, `WheelGamePresenter` | `WheelGameBootstrapMono` is the composition root: it builds the configuration, event bus, wallet, session and presenter. `WheelGamePresenter` is a plain C# class that connects session events to view updates and view requests to the session. |
+| **UI** | `WheelViewMono`, `ZoneBarViewMono`, `ZoneInfoViewMono`, `RewardPanelViewMono`, `RewardFlyAnimatorMono`, popups, each behind an interface (`IWheelView` and so on); `UiElementNames` | Passive views. They display what they are given, play DOTween animations and publish the player's requests. They contain no game rules. `UiElementNames` holds every child name the views look up in `OnValidate`. |
+| **Presentation** | `WheelGameBootstrapMono`, `WheelGamePresenter`, `IWheelGameViews` | `WheelGameBootstrapMono` is the composition root: it loads the settings through Addressables and builds the configuration, event bus, wallet, item storage, session and presenter. `WheelGamePresenter` is a plain C# class that depends only on interfaces (`IGameSession`, `IGameConfiguration`, the view interfaces), so it is tested with fakes. |
 
-Dependencies point one way: Gameplay depends only on Core and on its own abstractions (`IWallet`, `IRandomProvider`, `IEventBus`). Data depends on nothing. Configuration depends on Data and Gameplay. UI and Presentation sit on top.
+Dependencies point one way: Gameplay depends only on Core and on its own abstractions (`IZoneRules`, `IEconomyRules`, `IWallet`, `IItemStorage`, `IRandomProvider`, `IEventBus`). Data depends on nothing. Configuration depends on Data and Gameplay. UI and Presentation sit on top.
 
 ### How the systems communicate
 
 1. A view turns a button press into a request event on the bus, e.g. `WheelViewMono` publishes `SpinRequestedEvent`. Views never call the game logic directly.
 2. `WheelGamePresenter` receives the request and asks `GameSession` to act, e.g. `TryBeginSpin`.
-3. `GameSession` decides the outcome first (the slice is picked before any animation) and publishes state events such as `ZoneChangedEvent`, `SessionStateChangedEvent`, `BombHitEvent` and `RewardsCollectedEvent`. `RewardInventory` publishes `RewardAmountChangedEvent`.
+3. `GameSession` decides the outcome first (the slice is picked before any animation). When the spin completes, the slice resolves itself: a `RewardSliceModel` grants its reward, a `BombSliceModel` ends the run. The session then publishes state events such as `ZoneChangedEvent`, `SessionStateChangedEvent`, `BombHitEvent` and `RewardsCollectedEvent`. `RewardInventory` publishes `RewardAmountChangedEvent`.
 4. The presenter receives those events, uses `GameConfiguration` to find the matching assets, and updates the views.
 5. Animations report completion through a callback passed to the view, not the bus. When the wheel stops, `WheelViewMono` calls back; the presenter then plays the reward fly animation or the bomb shake, and calls `GameSession.CompleteSpin()` when that finishes. A completion callback answers one specific call, so a broadcast event would add nothing.
 6. If a view is disabled in the middle of a spin animation, it publishes `SpinAnimationInterruptedEvent` and the presenter completes the spin right away. Since the result was already chosen, the session never gets stuck in the spinning state. `CompleteSpin` ignores repeated calls, so a late callback cannot apply the result twice.
@@ -43,27 +43,27 @@ Because the result is chosen before the wheel animates, the outcome is testable 
 
 The game has a single scene, `Assets/_Project/Scenes/WheelGame`, which is the only scene in the build.
 
-1. `WheelGameBootstrapMono.Awake` builds `GameConfiguration` from `zone_settings` and `economy_settings`. If a wheel has more slices than `WheelViewMono` can show, it stops with an error instead of starting.
-2. It then creates the event bus, the `PlayerPrefsWallet`, the `GameSession` and the `WheelGamePresenter`. The presenter subscribes in `OnEnable` and unsubscribes in `OnDisable`.
-3. `Start` calls `GameSession.TryStartRun()`, which moves the session from `NotStarted` to `Idle` at zone 1.
-4. During a run the session moves between `Idle` and `Spinning`. A bomb moves it to `Lost` and opens the bomb popup, where the player can give up (a new run) or pay to revive (back to `Idle` on the next zone). Leaving in a safe or super zone moves it to `Collected` and opens the collected popup, whose button starts a new run.
+1. `WheelGameBootstrapMono.Start` loads `zone_settings` and `economy_settings` through Addressables and waits for both. If either fails to load, it logs an error and the game does not start.
+2. It builds `GameConfiguration` from them. If a wheel has more slices than `WheelViewMono` can show, or a wheel has the wrong number of bombs for its zone type, it stops with an error instead of starting.
+3. It then creates the event bus, the `PlayerPrefsWallet`, the `PlayerPrefsItemStorage`, the `GameSession` and the `WheelGamePresenter`, and calls `GameSession.TryStartRun()`, which moves the session from `NotStarted` to `Idle` at zone 1. The presenter subscribes when it is enabled and unsubscribes when disabled; the loaded settings are released in `OnDestroy`.
+4. During a run the session moves between `Idle` and `Spinning`. A bomb moves it to `Lost` and opens the bomb popup, where the player can give up (a new run) or pay to revive (back to `Idle` on the next zone). Each revive in the same run costs twice the previous one (25, 50, 100 gold), and the cost resets with a new run. Leaving in a safe or super zone banks every collected reward, currencies into the wallet and items into the item storage, moves the session to `Collected` and opens the collected popup, which lists everything collected; its button starts a new run.
 
 `TryStartRun` only works before the first run and after collecting, so a run cannot be restarted in the middle.
 
 ### Content without code changes
 
-- **Zone types** are `ZoneTypeDefinition` assets with an interval (every Nth zone; 0 marks the default type), an *Is Safe* flag (no bomb, the player may leave) and a list of wheel tiers. When several types match a zone, the largest interval wins, so zone 30 is a super zone rather than a safe zone. Adding a new zone type means creating an asset and adding it to `zone_settings`.
+- **Zone types** are `ZoneTypeDefinition` assets with an interval (every Nth zone; 0 marks the default type), an *Is Safe* flag (no bomb, the player may leave; risky zone wheels need exactly one bomb) and a list of wheel tiers. When several types match a zone, the largest interval wins, so zone 30 is a super zone rather than a safe zone. Adding a new zone type means creating an asset and adding it to `zone_settings`.
 - **Wheel tiers** unlock better wheels at later zones. The normal wheel changes at zones 1, 6, 16 and 31, right after safe zones. Reward amounts also grow every zone.
-- **Rewards and currencies** are `RewardDefinition` assets. A reward with *Is Currency* ticked is added to the wallet under its id when the player leaves, so a new currency is just a new asset. The revive currency and cost are set in `economy_settings`.
+- **Rewards and currencies** are `RewardDefinition` assets with a type: *Currency* rewards go to the wallet and can pay for revives, *Item* rewards go to the item storage. Both are saved under their id, so a new currency or item is just a new asset. A new reward or slice kind is a new type value and a new model class; `GameSession` does not change, because each slice resolves itself and each reward banks itself. The revive currency, base cost and cost multiplier are set in `economy_settings`.
 - **Zone styles** in `ZoneTheme` are a list of zone type and style pairs, with a default style for types that have no entry.
 - **Zone info boxes** in the top right are `ZoneInfoEntryViewMono` components that each point to a zone type. Adding a box means duplicating it in the prefab.
 - **Animations**: every duration, ease and target value is a serialized field on the view that plays it.
 
-`ShippedConfigurationTests` load the real assets through `GameConfiguration`, the same path the game uses, and check the shipped rules: leaving only at safe and super zones, no bomb on safe wheels, a bomb on every risky wheel, normal wheels that change as the run goes on, every wheel fitting the wheel view, and a revive that costs a currency.
+`ShippedConfigurationTests` load the real assets through `GameConfiguration`, the same path the game uses, and check the shipped rules: leaving only at safe and super zones, no bomb on safe wheels, exactly one bomb on every risky wheel, normal wheels that change as the run goes on, every wheel fitting the wheel view, valid save keys, and a revive that costs a currency and gets more expensive.
 
 ### Code conventions
 
-Constants are `SCREAMING_SNAKE_CASE`, booleans start with `Is` or `Has`, MonoBehaviours end with `Mono`, members use block bodies, classes are grouped with regions, Unity objects are null-checked with `if (obj)`, and tween callbacks are named methods linked to their GameObject with `SetLink`.
+Constants are `SCREAMING_SNAKE_CASE`, booleans start with `Is` or `Has`, MonoBehaviours end with `Mono`, loop indices have descriptive names, members use block bodies, classes are grouped with regions, Unity objects are null-checked with `if (obj)`, and tween callbacks are named methods linked to their GameObject with `SetLink`. UI child names live in one place, `UiElementNames`. String settings such as save key prefixes are checked in `OnValidate`, and the target frame rate is limited to 30–120.
 
 ## Design patterns
 
@@ -89,8 +89,8 @@ All five patterns below are covered in the "Must watch and learn" resources: Uni
 
 ### 4. Strategy, through interfaces
 
-- **Where:** `IRandomProvider` (`SystemRandomProvider` in the game, `FixedRandomProvider` in tests) and `IWallet` (`PlayerPrefsWallet` in the game, `FakeWallet` in tests), injected into `GameSession`.
-- **Why:** the session needs randomness and a currency store, but should not depend on how they work. Tests can force a bomb or a specific slice and control each currency's balance.
+- **Where:** `IRandomProvider` (`SystemRandomProvider` in the game, `FixedRandomProvider` in tests), `IWallet` and `IItemStorage` (`PlayerPrefsWallet` and `PlayerPrefsItemStorage` in the game, fakes in tests), and `IZoneRules` and `IEconomyRules` (stubs in tests), all injected into `GameSession`. The slice models are strategies too: each `SliceModel` subclass decides what happens when it is landed on.
+- **Why:** the session needs randomness, rules and storage, but should not depend on how they work. Tests can force a bomb or a specific slice, control each balance, and swap in different rules without building zone type data.
 - **Without it:** `GameSession` would call `UnityEngine.Random` and `PlayerPrefs` directly. Tests could not force an outcome, would read and write real saved data, and swapping the save system later would mean editing the game logic.
 
 ### 5. Flyweight, with ScriptableObjects
@@ -105,9 +105,9 @@ All five patterns below are covered in the "Must watch and learn" resources: Uni
 - **What it was used for:**
   - planning the architecture and folder structure from the case brief
   - writing most of the C# code, the tests and an editor tool that generated the first version of the prefabs and scene, which was removed before submission
-  - diagnosing Unity errors: DOTween assembly references, the Input System module, package versions when moving to Unity 6000.3.23f1
+  - diagnosing Unity errors: DOTween assembly references, the Input System module, package versions when changing Unity versions
   - reviewing the code for dead code, magic numbers and inconsistent naming
-  - the two revisions after Vertigo's feedback
+  - the revisions after Vertigo's feedback
 - **How I reviewed and verified the output:**
   - read through every line of code to understand it and see that no systematic problems were present
   - ran every version in the Unity editor and checked the layout at 20:9, 16:9 and 4:3

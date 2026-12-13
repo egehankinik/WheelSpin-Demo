@@ -1,5 +1,8 @@
 using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using WheelOfFortune.Configuration;
 using WheelOfFortune.Core.Events;
 using WheelOfFortune.Data;
@@ -11,10 +14,13 @@ namespace WheelOfFortune.Presentation
     {
         #region Fields
 
-        [SerializeField] private ZoneSettings _zoneSettings;
-        [SerializeField] private EconomySettings _economySettings;
+        private const int MIN_TARGET_FRAME_RATE = 30;
+        private const int MAX_TARGET_FRAME_RATE = 120;
+
+        [SerializeField] private AssetReferenceT<ZoneSettings> _zoneSettingsReference;
+        [SerializeField] private AssetReferenceT<EconomySettings> _economySettingsReference;
         [SerializeField] private WheelGameViews _views;
-        [SerializeField] private int _targetFrameRate = 60;
+        [SerializeField, Range(MIN_TARGET_FRAME_RATE, MAX_TARGET_FRAME_RATE)] private int _targetFrameRate = 60;
 
         private WheelGamePresenter _presenter;
 
@@ -24,15 +30,29 @@ namespace WheelOfFortune.Presentation
 
         private void Awake()
         {
-            Application.targetFrameRate = _targetFrameRate;
+            Application.targetFrameRate = Mathf.Clamp(_targetFrameRate, MIN_TARGET_FRAME_RATE, MAX_TARGET_FRAME_RATE);
+        }
 
-            var configuration = new GameConfiguration(_zoneSettings, _economySettings);
-            EnsureWheelsFitView(configuration);
+        private IEnumerator Start()
+        {
+            var zoneSettingsHandle = _zoneSettingsReference.LoadAssetAsync();
+            var economySettingsHandle = _economySettingsReference.LoadAssetAsync();
+            yield return zoneSettingsHandle;
+            yield return economySettingsHandle;
 
-            var events = new EventBus();
-            var wallet = new PlayerPrefsWallet(configuration.WalletKeyPrefix);
-            var session = new GameSession(configuration.ZoneRules, configuration.EconomyRules, new SystemRandomProvider(), wallet, events);
-            _presenter = new WheelGamePresenter(events, session, configuration, _views);
+            if (zoneSettingsHandle.Status != AsyncOperationStatus.Succeeded || economySettingsHandle.Status != AsyncOperationStatus.Succeeded)
+            {
+                Debug.LogError($"{name}: game settings could not be loaded through Addressables.", this);
+                yield break;
+            }
+
+            Compose(zoneSettingsHandle.Result, economySettingsHandle.Result);
+            if (isActiveAndEnabled)
+            {
+                _presenter.Enable();
+            }
+
+            _presenter.StartGame();
         }
 
         private void OnEnable()
@@ -40,19 +60,40 @@ namespace WheelOfFortune.Presentation
             _presenter?.Enable();
         }
 
-        private void Start()
-        {
-            _presenter?.StartGame();
-        }
-
         private void OnDisable()
         {
             _presenter?.Disable();
         }
 
+        private void OnDestroy()
+        {
+            ReleaseIfLoaded(_zoneSettingsReference);
+            ReleaseIfLoaded(_economySettingsReference);
+        }
+
         #endregion
 
         #region Private Methods
+
+        private void Compose(ZoneSettings zoneSettings, EconomySettings economySettings)
+        {
+            var configuration = new GameConfiguration(zoneSettings, economySettings);
+            EnsureWheelsFitView(configuration);
+
+            var events = new EventBus();
+            var wallet = new PlayerPrefsWallet(configuration.WalletKeyPrefix);
+            var items = new PlayerPrefsItemStorage(configuration.ItemStorageKeyPrefix);
+            var session = new GameSession(configuration.ZoneRules, configuration.EconomyRules, new SystemRandomProvider(), wallet, items, events);
+            _presenter = new WheelGamePresenter(events, session, configuration, _views);
+        }
+
+        private static void ReleaseIfLoaded(AssetReference reference)
+        {
+            if (reference != null && reference.IsValid())
+            {
+                reference.ReleaseAsset();
+            }
+        }
 
         private void EnsureWheelsFitView(GameConfiguration configuration)
         {
@@ -72,12 +113,13 @@ namespace WheelOfFortune.Presentation
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            if (!_zoneSettings || _views == null || !_views.WheelView)
+            var zoneSettings = _zoneSettingsReference?.editorAsset;
+            if (!zoneSettings || _views == null || !_views.WheelViewMono)
             {
                 return;
             }
 
-            foreach (var zoneType in _zoneSettings.ZoneTypes)
+            foreach (var zoneType in zoneSettings.ZoneTypes)
             {
                 if (!zoneType)
                 {

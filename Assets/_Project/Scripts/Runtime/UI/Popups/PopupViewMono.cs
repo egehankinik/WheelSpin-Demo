@@ -25,6 +25,11 @@ namespace WheelOfFortune.UI.Popups
 
         protected abstract string ContentName { get; }
 
+        protected RectTransform Content
+        {
+            get { return _content; }
+        }
+
         #endregion
 
         #region Unity Methods

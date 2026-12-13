@@ -23,13 +23,13 @@ namespace WheelOfFortune.Gameplay
 
         #region Public Methods
 
-        public int GetBalance(RewardModel currency)
+        public int GetBalance(CurrencyRewardModel currency)
         {
             ValidateCurrency(currency);
             return PlayerPrefs.GetInt(GetKey(currency), currency.StartingBalance);
         }
 
-        public void Add(RewardModel currency, int amount)
+        public void Add(CurrencyRewardModel currency, int amount)
         {
             if (amount <= 0)
             {
@@ -39,7 +39,7 @@ namespace WheelOfFortune.Gameplay
             SetBalance(currency, GetBalance(currency) + amount);
         }
 
-        public bool TrySpend(RewardModel currency, int amount)
+        public bool TrySpend(CurrencyRewardModel currency, int amount)
         {
             if (amount < 0)
             {
@@ -60,27 +60,22 @@ namespace WheelOfFortune.Gameplay
 
         #region Private Methods
 
-        private void SetBalance(RewardModel currency, int balance)
+        private void SetBalance(CurrencyRewardModel currency, int balance)
         {
             PlayerPrefs.SetInt(GetKey(currency), balance);
             PlayerPrefs.Save();
         }
 
-        private string GetKey(RewardModel currency)
+        private string GetKey(CurrencyRewardModel currency)
         {
             return _keyPrefix + currency.Id;
         }
 
-        private static void ValidateCurrency(RewardModel currency)
+        private static void ValidateCurrency(CurrencyRewardModel currency)
         {
             if (currency == null)
             {
                 throw new ArgumentNullException(nameof(currency));
-            }
-
-            if (!currency.IsCurrency)
-            {
-                throw new ArgumentException($"{currency.Id} is not a currency.", nameof(currency));
             }
         }
 

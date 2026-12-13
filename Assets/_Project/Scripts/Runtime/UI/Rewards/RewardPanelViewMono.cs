@@ -8,12 +8,9 @@ using WheelOfFortune.UI.Events;
 
 namespace WheelOfFortune.UI.Rewards
 {
-    public sealed class RewardPanelViewMono : MonoBehaviour
+    public sealed class RewardPanelViewMono : MonoBehaviour, IRewardPanelView
     {
         #region Fields
-
-        private const string EXIT_BUTTON_NAME = "ui_button_exit";
-        private const string ROW_CONTAINER_NAME = "ui_reward_panel_content";
 
         private static readonly Vector2 TOP_CENTER = new Vector2(0.5f, 1f);
 
@@ -144,7 +141,7 @@ namespace WheelOfFortune.UI.Rewards
 
         private void HandleExitClicked()
         {
-            _events.Publish(new LeaveRequestedEvent());
+            _events?.Publish(new LeaveRequestedEvent());
         }
 
         #endregion
@@ -154,8 +151,8 @@ namespace WheelOfFortune.UI.Rewards
 #if UNITY_EDITOR
         private void OnValidate()
         {
-            _exitButton = UiReferenceFinder.Find<Button>(this, EXIT_BUTTON_NAME);
-            _rowContainer = UiReferenceFinder.Find<RectTransform>(this, ROW_CONTAINER_NAME);
+            _exitButton = UiReferenceFinder.Find<Button>(this, UiElementNames.RewardPanel.EXIT_BUTTON_NAME);
+            _rowContainer = UiReferenceFinder.Find<RectTransform>(this, UiElementNames.RewardPanel.ROW_CONTAINER_NAME);
         }
 #endif
 

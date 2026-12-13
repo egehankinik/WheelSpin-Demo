@@ -8,8 +8,11 @@ namespace WheelOfFortune.Data
         #region Fields
 
         [SerializeField] private RewardDefinition _reviveCurrency;
-        [SerializeField, Min(0)] private int _reviveCost = 25;
+        [SerializeField, Min(0), Tooltip("Cost of the first revive in a run.")] private int _baseReviveCost = 25;
+        [SerializeField, Min(1f), Tooltip("Each revive in the same run costs this many times the previous one. Resets when a new run starts.")]
+        private float _reviveCostMultiplier = 2f;
         [SerializeField] private string _walletKeyPrefix = "wallet_";
+        [SerializeField] private string _itemStorageKeyPrefix = "items_";
 
         #endregion
 
@@ -20,14 +23,24 @@ namespace WheelOfFortune.Data
             get { return _reviveCurrency; }
         }
 
-        public int ReviveCost
+        public int BaseReviveCost
         {
-            get { return _reviveCost; }
+            get { return _baseReviveCost; }
+        }
+
+        public float ReviveCostMultiplier
+        {
+            get { return _reviveCostMultiplier; }
         }
 
         public string WalletKeyPrefix
         {
             get { return _walletKeyPrefix; }
+        }
+
+        public string ItemStorageKeyPrefix
+        {
+            get { return _itemStorageKeyPrefix; }
         }
 
         #endregion
@@ -41,9 +54,24 @@ namespace WheelOfFortune.Data
             {
                 Debug.LogError($"{name}: revive currency is not assigned.", this);
             }
-            else if (!_reviveCurrency.IsCurrency)
+            else if (_reviveCurrency.Type != RewardType.Currency)
             {
                 Debug.LogError($"{name}: {_reviveCurrency.name} is not marked as a currency.", this);
+            }
+
+            if (!ConfigKeyRules.IsValidKey(_walletKeyPrefix))
+            {
+                Debug.LogError($"{name}: wallet key prefix '{_walletKeyPrefix}' must not be empty or contain spaces.", this);
+            }
+
+            if (!ConfigKeyRules.IsValidKey(_itemStorageKeyPrefix))
+            {
+                Debug.LogError($"{name}: item storage key prefix '{_itemStorageKeyPrefix}' must not be empty or contain spaces.", this);
+            }
+
+            if (_walletKeyPrefix == _itemStorageKeyPrefix)
+            {
+                Debug.LogError($"{name}: wallet and item storage key prefixes must be different, or saved values can overwrite each other.", this);
             }
         }
 #endif

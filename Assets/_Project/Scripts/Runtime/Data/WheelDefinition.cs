@@ -8,6 +8,8 @@ namespace WheelOfFortune.Data
     {
         #region Fields
 
+        private const int MAX_BOMB_COUNT = 1;
+
         [SerializeField] private string _title;
         [SerializeField] private string _subtitle;
         [SerializeField] private Sprite _wheelSprite;
@@ -67,19 +69,20 @@ namespace WheelOfFortune.Data
             }
         }
 
-        public bool HasBomb
+        public int BombCount
         {
             get
             {
+                var count = 0;
                 foreach (var slice in _slices)
                 {
-                    if (slice.IsBomb)
+                    if (slice.Type == SliceType.Bomb)
                     {
-                        return true;
+                        count++;
                     }
                 }
 
-                return false;
+                return count;
             }
         }
 
@@ -95,13 +98,23 @@ namespace WheelOfFortune.Data
                 Debug.LogError($"{name}: wheel has no slices.", this);
             }
 
-            for (var i = 0; i < _slices.Count; i++)
+            if (string.IsNullOrWhiteSpace(_title))
             {
-                var slice = _slices[i];
-                if (!slice.IsBomb && !slice.Reward)
+                Debug.LogError($"{name}: wheel title is empty.", this);
+            }
+
+            for (var sliceIndex = 0; sliceIndex < _slices.Count; sliceIndex++)
+            {
+                var slice = _slices[sliceIndex];
+                if (slice.Type == SliceType.Reward && !slice.Reward)
                 {
-                    Debug.LogError($"{name}: slice {i} has no reward assigned.", this);
+                    Debug.LogError($"{name}: slice {sliceIndex} has no reward assigned.", this);
                 }
+            }
+
+            if (BombCount > MAX_BOMB_COUNT)
+            {
+                Debug.LogError($"{name}: wheel has {BombCount} bombs, a wheel can have at most {MAX_BOMB_COUNT}.", this);
             }
         }
 #endif

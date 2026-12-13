@@ -8,7 +8,7 @@ using WheelOfFortune.UI.Zone;
 namespace WheelOfFortune.Presentation
 {
     [Serializable]
-    public sealed class WheelGameViews
+    public sealed class WheelGameViews : IWheelGameViews
     {
         [SerializeField] private WheelViewMono _wheelView;
         [SerializeField] private ZoneBarViewMono _zoneBarView;
@@ -18,37 +18,42 @@ namespace WheelOfFortune.Presentation
         [SerializeField] private BombPopupViewMono _bombPopupView;
         [SerializeField] private CollectedPopupViewMono _collectedPopupView;
 
-        public WheelViewMono WheelView
+        public WheelViewMono WheelViewMono
         {
             get { return _wheelView; }
         }
 
-        public ZoneBarViewMono ZoneBarView
+        public IWheelView WheelView
+        {
+            get { return _wheelView; }
+        }
+
+        public IZoneBarView ZoneBarView
         {
             get { return _zoneBarView; }
         }
 
-        public ZoneInfoViewMono ZoneInfoView
+        public IZoneInfoView ZoneInfoView
         {
             get { return _zoneInfoView; }
         }
 
-        public RewardPanelViewMono RewardPanelView
+        public IRewardPanelView RewardPanelView
         {
             get { return _rewardPanelView; }
         }
 
-        public RewardFlyAnimatorMono RewardFlyAnimator
+        public IRewardFlyAnimator RewardFlyAnimator
         {
             get { return _rewardFlyAnimator; }
         }
 
-        public BombPopupViewMono BombPopupView
+        public IBombPopupView BombPopupView
         {
             get { return _bombPopupView; }
         }
 
-        public CollectedPopupViewMono CollectedPopupView
+        public ICollectedPopupView CollectedPopupView
         {
             get { return _collectedPopupView; }
         }

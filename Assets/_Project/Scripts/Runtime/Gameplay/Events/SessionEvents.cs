@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using WheelOfFortune.Core.Events;
 
 namespace WheelOfFortune.Gameplay.Events
@@ -38,11 +39,13 @@ namespace WheelOfFortune.Gameplay.Events
 
     public readonly struct RewardsCollectedEvent : IGameEvent
     {
-        public RewardsCollectedEvent(int reviveCurrencyBalance)
+        public RewardsCollectedEvent(IReadOnlyList<CollectedReward> rewards, int reviveCurrencyBalance)
         {
+            Rewards = rewards;
             ReviveCurrencyBalance = reviveCurrencyBalance;
         }
 
+        public IReadOnlyList<CollectedReward> Rewards { get; }
         public int ReviveCurrencyBalance { get; }
     }
 

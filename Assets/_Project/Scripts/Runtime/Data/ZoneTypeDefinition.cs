@@ -8,9 +8,12 @@ namespace WheelOfFortune.Data
     {
         #region Fields
 
+        private const int RISKY_WHEEL_BOMB_COUNT = 1;
+        private const int SAFE_WHEEL_BOMB_COUNT = 0;
+
         [SerializeField, Min(0), Tooltip("Every Nth zone is this type. 0 marks the default type used when no other type matches.")]
         private int _interval;
-        [SerializeField, Tooltip("Safe zones have no bomb and let the player leave with the rewards.")]
+        [SerializeField, Tooltip("Safe zone wheels have no bomb and let the player leave with the rewards. Risky zone wheels have exactly one bomb.")]
         private bool _isSafe;
         [SerializeField] private List<WheelTier> _wheelTiers = new List<WheelTier>();
 
@@ -45,6 +48,7 @@ namespace WheelOfFortune.Data
 #if UNITY_EDITOR
         private void OnValidate()
         {
+            var requiredBombCount = _isSafe ? SAFE_WHEEL_BOMB_COUNT : RISKY_WHEEL_BOMB_COUNT;
             var hasTierFromZoneOne = false;
             foreach (var tier in _wheelTiers)
             {
@@ -57,13 +61,9 @@ namespace WheelOfFortune.Data
                 {
                     Debug.LogError($"{name}: wheel tier from zone {tier.FromZone} has no wheel.", this);
                 }
-                else if (_isSafe && tier.Wheel.HasBomb)
+                else if (tier.Wheel.BombCount != requiredBombCount)
                 {
-                    Debug.LogError($"{name}: safe zone wheel {tier.Wheel.name} must not contain a bomb.", this);
-                }
-                else if (!_isSafe && !tier.Wheel.HasBomb)
-                {
-                    Debug.LogError($"{name}: risky zone wheel {tier.Wheel.name} has no bomb.", this);
+                    Debug.LogError($"{name}: wheel {tier.Wheel.name} has {tier.Wheel.BombCount} bombs but this zone type needs exactly {requiredBombCount}.", this);
                 }
             }
 

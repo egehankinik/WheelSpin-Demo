@@ -38,7 +38,7 @@ namespace WheelOfFortune.Tests
         public void Publish_DeliversEventToSubscriber()
         {
             var received = 0;
-            _bus.Subscribe<TestEvent>(e => received = e.Value);
+            _bus.Subscribe<TestEvent>(gameEvent => received = gameEvent.Value);
 
             _bus.Publish(new TestEvent(7));
 
