@@ -70,6 +70,55 @@ namespace WheelOfFortune.Tests
         }
     }
 
+    internal sealed class StubZoneRules : IZoneRules
+    {
+        private readonly ZoneTypeModel _zoneType;
+
+        public StubZoneRules(ZoneTypeModel zoneType)
+        {
+            _zoneType = zoneType;
+        }
+
+        public bool IsLeaveAllowedEverywhere { get; set; }
+
+        public bool CanLeaveFrom(ZoneTypeModel zoneType)
+        {
+            return IsLeaveAllowedEverywhere;
+        }
+
+        public ZoneTypeModel GetZoneType(int zone)
+        {
+            return _zoneType;
+        }
+
+        public WheelModel GetWheel(int zone)
+        {
+            return _zoneType.GetWheel(zone);
+        }
+
+        public int GetNextZoneOfType(int fromZone, ZoneTypeModel zoneType)
+        {
+            return fromZone;
+        }
+
+        public int GetScaledAmount(int baseAmount, int zone)
+        {
+            return baseAmount * zone;
+        }
+    }
+
+    internal sealed class StubEconomyRules : IEconomyRules
+    {
+        public StubEconomyRules(CurrencyRewardModel reviveCurrency, int reviveCost)
+        {
+            ReviveCurrency = reviveCurrency;
+            ReviveCost = reviveCost;
+        }
+
+        public CurrencyRewardModel ReviveCurrency { get; }
+        public int ReviveCost { get; }
+    }
+
     internal static class TestModels
     {
         public static ItemRewardModel Item(string id)

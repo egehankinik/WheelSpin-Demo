@@ -18,7 +18,7 @@ namespace WheelOfFortune.Gameplay
         public RewardModel Reward { get; }
         public int BaseAmount { get; }
 
-        public override int GetAmount(ZoneRules rules, int zone)
+        public override int GetAmount(IZoneRules rules, int zone)
         {
             return rules.GetScaledAmount(BaseAmount, zone);
         }

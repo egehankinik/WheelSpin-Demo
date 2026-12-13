@@ -2,7 +2,7 @@ using System;
 
 namespace WheelOfFortune.Gameplay
 {
-    public sealed class EconomyRules
+    public sealed class EconomyRules : IEconomyRules
     {
         public EconomyRules(CurrencyRewardModel reviveCurrency, int reviveCost)
         {

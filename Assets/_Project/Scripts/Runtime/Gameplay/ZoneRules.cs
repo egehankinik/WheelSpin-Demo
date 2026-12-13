@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace WheelOfFortune.Gameplay
 {
-    public sealed class ZoneRules
+    public sealed class ZoneRules : IZoneRules
     {
         #region Fields
 

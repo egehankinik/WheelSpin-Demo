@@ -351,7 +351,7 @@ namespace WheelOfFortune.Tests
                 _second = second;
             }
 
-            public override int GetAmount(ZoneRules rules, int zone)
+            public override int GetAmount(IZoneRules rules, int zone)
             {
                 return 50;
             }
@@ -361,6 +361,45 @@ namespace WheelOfFortune.Tests
                 receiver.GrantReward(_first, amount);
                 receiver.GrantReward(_second, 1);
             }
+        }
+
+        #endregion
+
+        #region Injected Rules
+
+        [Test]
+        public void Session_AsksTheInjectedZoneRulesWhetherLeavingIsAllowed()
+        {
+            var rules = new StubZoneRules(_normal) { IsLeaveAllowedEverywhere = true };
+            var session = new GameSession(rules, new StubEconomyRules(_gold, REVIVE_COST), _random, _wallet, _items, _events);
+            session.TryStartRun();
+
+            Assert.IsTrue(session.IsLeaveAllowed);
+        }
+
+        [Test]
+        public void Session_ScalesSliceAmountsWithTheInjectedZoneRules()
+        {
+            var session = new GameSession(new StubZoneRules(_normal), new StubEconomyRules(_gold, REVIVE_COST), _random, _wallet, _items, _events);
+            session.TryStartRun();
+            _random.NextValue = REWARD_SLICE_INDEX;
+            session.TryBeginSpin(out _);
+            session.CompleteSpin();
+
+            Assert.AreEqual(200, session.GetSliceAmount(REWARD_SLICE_INDEX));
+        }
+
+        [Test]
+        public void Session_ChargesTheReviveCostFromTheInjectedEconomyRules()
+        {
+            var session = new GameSession(new StubZoneRules(_normal), new StubEconomyRules(_gold, 40), _random, _wallet, _items, _events);
+            session.TryStartRun();
+            _random.NextValue = BOMB_SLICE_INDEX;
+            session.TryBeginSpin(out _);
+            session.CompleteSpin();
+
+            Assert.IsTrue(session.TryRevive());
+            Assert.AreEqual(STARTING_BALANCE - 40, _wallet.GetBalance(_gold));
         }
 
         #endregion

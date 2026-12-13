@@ -9,8 +9,8 @@ namespace WheelOfFortune.Gameplay
     {
         #region Fields
 
-        private readonly ZoneRules _rules;
-        private readonly EconomyRules _economy;
+        private readonly IZoneRules _rules;
+        private readonly IEconomyRules _economy;
         private readonly IRandomProvider _random;
         private readonly IWallet _wallet;
         private readonly IItemStorage _items;
@@ -20,7 +20,7 @@ namespace WheelOfFortune.Gameplay
 
         #endregion
 
-        public GameSession(ZoneRules rules, EconomyRules economy, IRandomProvider random, IWallet wallet, IItemStorage items, IEventBus events)
+        public GameSession(IZoneRules rules, IEconomyRules economy, IRandomProvider random, IWallet wallet, IItemStorage items, IEventBus events)
         {
             _rules = rules ?? throw new ArgumentNullException(nameof(rules));
             _economy = economy ?? throw new ArgumentNullException(nameof(economy));

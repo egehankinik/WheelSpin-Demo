@@ -2,7 +2,7 @@ namespace WheelOfFortune.Gameplay
 {
     public sealed class BombSliceModel : SliceModel
     {
-        public override int GetAmount(ZoneRules rules, int zone)
+        public override int GetAmount(IZoneRules rules, int zone)
         {
             return 0;
         }
